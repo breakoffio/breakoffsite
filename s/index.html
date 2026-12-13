@@ -38,6 +38,16 @@
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
   <link rel="stylesheet" href="/assets/invite.css?v=20261101b" />
   <script src="/assets/break-details.js?v=20261101c"></script>
+  <style>
+    /* Org logo (2026-12-12). This page is dark: an org's dark-background
+       logo (logo_dark_url) shows as is; without one, its regular logo
+       (logo_url, made for the white poster) sits on a white tile so dark
+       ink never vanishes. Same rule as the app (OnDarkLogo). */
+    .inv-org { margin: 22px 0 0; display: flex; justify-content: center; }
+    .inv-org img { display: block; height: 44px; width: auto; max-width: 220px; object-fit: contain; }
+    .inv-org.tile { background: #FFFFFF; border-radius: 13px; padding: 10px 14px; }
+    .inv-org.tile img { height: 34px; max-width: 192px; }
+  </style>
 </head>
 <body>
   <main class="inv-page">
@@ -45,6 +55,7 @@
 
       <header class="inv-header">
         <img class="inv-wordmark" src="/assets/wordmark-silver.png" alt="BreakOff" width="133" height="26" />
+        <div class="inv-org hidden" id="org-logo"><img id="org-logo-img" alt="" /></div>
         <p class="inv-kicker hidden" id="kicker"></p>
         <h1 class="inv-title" id="title">Loading break</h1>
         <p class="inv-subtitle hidden" id="subtitle"></p>
@@ -153,6 +164,20 @@
         }
         var row = rows[0];
         var host = (row.business_name || '').trim();
+
+        // Org logo: the dark-background version, else the regular one on
+        // a white tile. Only https storage URLs; hidden if it fails to load.
+        var darkLogo = typeof row.logo_dark_url === 'string' && /^https:\/\//i.test(row.logo_dark_url) ? row.logo_dark_url : '';
+        var lightLogo = typeof row.logo_url === 'string' && /^https:\/\//i.test(row.logo_url) ? row.logo_url : '';
+        if (darkLogo || lightLogo) {
+          var logoBox = el('org-logo');
+          var logoImg = el('org-logo-img');
+          logoImg.alt = host || 'Host logo';
+          logoImg.onerror = function () { logoBox.classList.add('hidden'); };
+          logoImg.src = darkLogo || lightLogo;
+          logoBox.classList.toggle('tile', !darkLogo);
+          logoBox.classList.remove('hidden');
+        }
         // The break's name is the hero, "You're invited to a break" small
         // above it, and the host's message right under it as its
         // description (app parity: InviteHeader, 2026-11-01).
