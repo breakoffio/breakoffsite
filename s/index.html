@@ -136,6 +136,22 @@
         open.onclick = null;
       }
 
+      function setFull(host) {
+        setText('kicker', '');
+        el('title').textContent = 'This break is full';
+        el('title').classList.remove('under-kicker');
+        setText('subtitle', '');
+        setText('message', host
+          ? 'Everyone it had room for has joined. Get BreakOff to start your own break, or ask ' + host + ' about the next one.'
+          : 'Everyone it had room for has joined. Get BreakOff to start your own break.');
+        el('details').classList.add('hidden');
+        el('apps-section').classList.add('hidden');
+        var open = el('open-btn');
+        open.textContent = 'Get BreakOff';
+        open.href = APP_STORE;
+        open.onclick = null;
+      }
+
       if (!code || !/^[A-Za-z0-9]{8}$/.test(code)) {
         setNotFound();
         return;
@@ -275,6 +291,24 @@
         }
         // Apps allowed stays hidden (owner, 2026-12-12: the host's
         // description already says what stays open; app parity).
+
+        // Join limit (2026-12-11): a poster with its own max_joins stops
+        // taking people once that many have joined. Read-only check; the
+        // join-schedule-share function is what enforces it. A failed check
+        // leaves the page as is.
+        return fetch(SUPABASE_URL + '/rest/v1/rpc/get_schedule_share_capacity', {
+          method: 'POST',
+          headers: {
+            apikey: SUPABASE_ANON,
+            Authorization: 'Bearer ' + SUPABASE_ANON,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ p_code: code }),
+        }).then(function (r) {
+          return r.ok ? r.json() : [];
+        }).then(function (cap) {
+          if (cap && cap[0] && cap[0].is_full === true) setFull(host);
+        }).catch(function () {});
       }).catch(function () {
         setNotFound();
       });
