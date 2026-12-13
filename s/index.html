@@ -182,7 +182,12 @@
         // above it, and the host's message right under it as its
         // description (app parity: InviteHeader, 2026-11-01).
         var breakName = (row.title || '').trim();
-        if (breakName) {
+        var hasLogo = !!(darkLogo || lightLogo);
+        if (breakName && hasLogo) {
+          // The logo says who is hosting, so no "[Host] invited you" line
+          // (app parity, 2026-12-12).
+          el('title').textContent = breakName;
+        } else if (breakName) {
           setText('kicker', BD.headline(host));
           el('title').textContent = breakName;
           el('title').classList.add('under-kicker');
@@ -255,7 +260,8 @@
           });
           el('apps-note').classList.remove('hidden');
         }
-        el('apps-section').classList.remove('hidden');
+        // Apps allowed stays hidden (owner, 2026-12-12: the host's
+        // description already says what stays open; app parity).
       }).catch(function () {
         setNotFound();
       });
