@@ -265,3 +265,14 @@ html, body {
 .inv-badges { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 4px; }
 .inv-badges .store-badge { display: block; line-height: 0; border-radius: 10px; }
 .inv-badges .store-badge img { height: 48px; width: auto; display: block; }
+
+/* iPhone: quiet second way in for people who already have the app */
+.inv-open-link {
+  align-self: center;
+  padding: 12px 16px;
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--text-body);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
