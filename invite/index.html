@@ -117,9 +117,43 @@
       if (isIOS) {
         openBtn.textContent = 'Get BreakOff';
         openBtn.href = APP_STORE;
+        // Carry this break through the install (2026-12-17): copy its link so
+        // BreakOff 1.4.5+ can offer to paste it on first open. uri-list is
+        // what lets the app see "there is a web link" without reading it.
+        var breakUrl = 'https://breakoff.io/invite/' + code;
+        var copyBreak = function () {
+          try {
+            var c = navigator.clipboard;
+            if (!c) return Promise.resolve();
+            if (c.write && window.ClipboardItem) {
+              return c.write([new ClipboardItem({
+                'text/uri-list': new Blob([breakUrl], { type: 'text/uri-list' }),
+                'text/plain': new Blob([breakUrl], { type: 'text/plain' })
+              })]).catch(function () {});
+            }
+            return c.writeText(breakUrl).catch(function () {});
+          } catch (e) {
+            return Promise.resolve();
+          }
+        };
+        openBtn.onclick = function (ev) {
+          if (openBtn.href.indexOf('apps.apple.com') === -1) return;
+          ev.preventDefault();
+          var gone = false;
+          var go = function () { if (!gone) { gone = true; window.location.href = openBtn.href; } };
+          copyBreak().then(go);
+          setTimeout(go, 400); // never hold up the App Store
+        };
+        var appleBadge = document.querySelector('.store-badge[href*="apps.apple.com"]');
+        if (appleBadge) appleBadge.addEventListener('click', copyBreak);
         el('open-link').href = appLink;
         el('open-link').classList.remove('hidden');
       } else {
+        // Android: Google Play hands this to the app on first open.
+        var playRef = '&referrer=' + encodeURIComponent('utm_source=breakoff.io&utm_medium=join&bo_invite=' + code);
+        if (/Android/i.test(navigator.userAgent)) APP_STORE += playRef;
+        var playBadge = document.querySelector('.store-badge[href*="play.google.com"]');
+        if (playBadge) playBadge.href += playRef;
         openBtn.href = appLink;
         openBtn.onclick = function () {
           setTimeout(function () {
