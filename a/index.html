@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>A friend asked for more time · BreakOff</title>
+  <meta name="robots" content="noindex" />
+  <meta name="description" content="A friend hit their daily limit on BreakOff and asked you for a few more minutes." />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="BreakOff" />
+  <meta property="og:title" content="Can you give me a few more minutes?" />
+  <meta property="og:description" content="Tap to answer. You don't need BreakOff." />
+  <meta property="og:image" content="https://breakoff.io/og-invite-v2.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/assets/invite.css?v=20261217" />
+  <style>
+    /* Time ask answer page (1.4.6). breakoff.io/a/<token>: a friend without
+       BreakOff answers an ask for more time. The token is the only key;
+       reads and writes go through get_time_ask_by_token and
+       answer_time_ask_by_token (anon-callable, see
+       supabase/migrations/20261218200000_limits_time_asks.sql in the app). */
+    .ask-quote { margin: 18px 0 0; padding: 14px 16px; border-radius: 16px; background: rgba(255,255,255,0.06); font-size: 17px; line-height: 24px; color: #fff; text-align: left; }
+    .ask-meta { margin-top: 10px; font-size: 14px; color: rgba(255,255,255,0.55); text-align: center; }
+    .ask-chips { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 8px 0 4px; }
+    .ask-chip { height: 40px; padding: 0 16px; border-radius: 999px; border: 0; font: inherit; font-size: 15px; font-weight: 600; background: rgba(255,255,255,0.08); color: #fff; cursor: pointer; }
+    .ask-chip[aria-pressed="true"] { background: #fff; color: #0a0a0a; }
+    .ask-field { width: 100%; box-sizing: border-box; min-height: 48px; margin-top: 6px; padding: 12px 14px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.18); background: #141414; color: #fff; font: inherit; font-size: 16px; }
+    .ask-label { display: block; margin-top: 14px; font-size: 14px; font-weight: 600; color: rgba(255,255,255,0.75); text-align: left; }
+    .ask-done { font-size: 17px; line-height: 24px; color: #fff; text-align: center; }
+  </style>
+</head>
+<body>
+  <main class="inv-page">
+    <div class="inv-col">
+      <header class="inv-header">
+        <img class="inv-wordmark" src="/assets/wordmark-silver.png" alt="BreakOff" width="133" height="26" />
+        <p class="inv-kicker hidden" id="kicker"></p>
+        <h1 class="inv-title" id="title">Loading</h1>
+        <p class="inv-subtitle hidden" id="subtitle"></p>
+        <p class="ask-quote hidden" id="note"></p>
+        <p class="ask-meta hidden" id="meta"></p>
+      </header>
+
+      <form id="form" class="hidden" novalidate>
+        <span class="ask-label" id="give-label">Give them</span>
+        <div class="ask-chips" role="group" aria-labelledby="give-label" id="chips"></div>
+        <label class="ask-label" for="name">Your name (optional)</label>
+        <input class="ask-field" id="name" maxlength="40" autocomplete="given-name" />
+        <label class="ask-label" for="reply">A note back (optional)</label>
+        <input class="ask-field" id="reply" maxlength="140" />
+        <div class="inv-actions" style="margin-top:18px">
+          <button class="inv-btn primary" type="submit" id="yes">Give 15 min</button>
+          <button class="inv-btn secondary" type="button" id="no">Not now</button>
+        </div>
+      </form>
+
+      <p class="ask-done hidden" id="done" role="status" aria-live="polite"></p>
+
+      <div class="inv-actions">
+        <div class="store-badges inv-badges"><a class="store-badge" href="https://apps.apple.com/us/app/breakoff-digital-wellness/id6751491331?pt=128483515&amp;ct=web-a&amp;mt=8" target="_blank" rel="noopener"><img src="/assets/badge-app-store.png" alt="Download on the App Store" width="146" height="54"></a><a class="store-badge" href="https://play.google.com/store/apps/details?id=com.breakoffio.breakoff" target="_blank" rel="noopener"><img src="/assets/badge-google-play.png" alt="Get it on Google Play" width="143" height="54"></a></div>
+        <p class="ask-meta">You don't need BreakOff to answer.</p>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      var SUPABASE_URL = 'https://qpoywatpflqdbpfejnas.supabase.co';
+      var SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFwb3l3YXRwZmxxZGJwZmVqbmFzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzIxNTU0OTcsImV4cCI6MjA4NzczMTQ5N30.2hJnOumhVxRLaniBkuX6ukGDHbJ5z4RJgcSC7lysoVw';
+      var m = /^\/a\/([a-f0-9]{32})\/?$/.exec(location.pathname) || /[?&]t=([a-f0-9]{32})(?:&|$)/.exec(location.search);
+      var token = m ? m[1] : null;
+      var $ = function (id) { return document.getElementById(id); };
+      function show(id, text) { var el = $(id); if (text !== undefined) el.textContent = text; el.classList.remove('hidden'); }
+      function hide(id) { $(id).classList.add('hidden'); }
+      function rpc(name, body) {
+        return fetch(SUPABASE_URL + '/rest/v1/rpc/' + name, {
+          method: 'POST',
+          headers: { apikey: SUPABASE_ANON, Authorization: 'Bearer ' + SUPABASE_ANON, 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+      }
+      function finished(text) { hide('form'); show('done', text); }
+      function stateText(status, who, first) {
+        if (status === 'approved') return (who || 'Someone') + ' already said yes.';
+        if (status === 'declined') return (who || 'Someone') + ' already said not now.';
+        if (status === 'expired') return 'This ask expired after 30 minutes.';
+        if (status === 'canceled') return first + ' canceled this ask.';
+        return null;
+      }
+      if (!token) { $('title').textContent = 'This link doesn\'t look right'; return; }
+
+      var minutes = 15;
+      rpc('get_time_ask_by_token', { p_token: token }).then(function (rows) {
+        var a = rows && rows[0];
+        if (!a) { $('title').textContent = 'This ask isn\'t available'; return; }
+        var first = (a.asker_name || 'A friend').split(' ')[0];
+        minutes = a.minutes || 15;
+        if (a.kind === 'loosen') {
+          show('kicker', first + ' wants to loosen a limit');
+          $('title').textContent = a.limit_name + ': ' + a.old_minutes + ' to ' + a.new_minutes + ' min a day';
+        } else {
+          show('kicker', first + ' hit their ' + a.limit_name + ' limit');
+          $('title').textContent = 'Can you give ' + first + ' ' + minutes + ' more minutes?';
+        }
+        if (a.note) show('note', '\u201C' + a.note + '\u201D');
+        var done = stateText(a.status, a.answered_by_name, first);
+        if (done) { finished(done); return; }
+        var left = Math.max(0, Math.round((new Date(a.expires_at) - Date.now()) / 60000));
+        show('meta', 'First yes wins. Expires in ' + left + ' min.');
+        if (a.kind !== 'loosen') {
+          [5, 10, 15, 30].forEach(function (n) {
+            var b = document.createElement('button');
+            b.type = 'button'; b.className = 'ask-chip'; b.textContent = n + ' min';
+            b.setAttribute('aria-pressed', String(n === minutes));
+            b.onclick = function () {
+              minutes = n;
+              Array.prototype.forEach.call($('chips').children, function (c) { c.setAttribute('aria-pressed', 'false'); });
+              b.setAttribute('aria-pressed', 'true');
+              $('yes').textContent = 'Give ' + n + ' min';
+            };
+            $('chips').appendChild(b);
+          });
+          $('yes').textContent = 'Give ' + minutes + ' min';
+        } else {
+          hide('chips'); $('give-label').classList.add('hidden'); $('yes').textContent = 'OK it';
+        }
+        show('form');
+
+        function answer(approve) {
+          $('yes').disabled = true; $('no').disabled = true;
+          rpc('answer_time_ask_by_token', {
+            p_token: token, p_approve: approve,
+            p_minutes: approve && a.kind !== 'loosen' ? minutes : null,
+            p_note: $('reply').value || null, p_name: $('name').value || null
+          }).then(function (status) {
+            var later = stateText(status, null, first);
+            if (status === 'approved' && approve) finished('Done. ' + first + ' gets ' + (a.kind === 'loosen' ? 'the change' : minutes + ' more minutes') + '.');
+            else if (status === 'declined' && !approve) finished('Got it. ' + first + ' will see "not now."');
+            else finished(later || 'Saved.');
+          }).catch(function () {
+            $('yes').disabled = false; $('no').disabled = false;
+            show('meta', 'Couldn\'t send. Check your connection and try again.');
+          });
+        }
+        $('form').onsubmit = function (e) { e.preventDefault(); answer(true); };
+        $('no').onclick = function () { answer(false); };
+      }).catch(function () { $('title').textContent = 'Couldn\'t load this ask'; });
+    })();
+  </script>
+</body>
+</html>

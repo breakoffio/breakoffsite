@@ -3,3 +3,4 @@
 # broke iMessage/social link previews). Inert on GitHub Pages.
 /s/* /s/index.html 200
 /invite/* /invite/index.html 200
+/a/* /a/index.html 200
