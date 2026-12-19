@@ -19,7 +19,10 @@
     .ask-chip { height: 40px; padding: 0 16px; border-radius: 999px; border: 0; font: inherit; font-size: 15px; font-weight: 600; background: rgba(255,255,255,0.08); color: #fff; cursor: pointer; }
     .ask-chip[aria-pressed="true"] { background: #fff; color: #0a0a0a; }
     .ask-field { width: 100%; box-sizing: border-box; min-height: 48px; margin-top: 6px; padding: 12px 14px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.18); background: #141414; color: #fff; font: inherit; font-size: 16px; }
-    .ask-pin { letter-spacing: 10px; text-align: center; font-size: 22px; }
+    .pin { position: relative; display: flex; gap: 12px; justify-content: center; margin-top: 10px; }
+    .pin span { width: 56px; height: 64px; border-radius: 16px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14); display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 700; color: #fff; transition: border-color .15s; }
+    .pin span.on { border-color: rgba(255,255,255,0.7); }
+    .pin input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; caret-color: transparent; }
     .ask-label { display: block; margin-top: 14px; font-size: 14px; font-weight: 600; color: rgba(255,255,255,0.75); text-align: left; }
     .ask-done { font-size: 17px; line-height: 24px; color: #fff; text-align: center; }
     .ask-err { margin-top: 10px; font-size: 14px; color: #ff9a8f; text-align: center; }
@@ -41,7 +44,7 @@
         <label class="ask-label" for="cname">Your name</label>
         <input class="ask-field" id="cname" maxlength="40" autocomplete="given-name" />
         <label class="ask-label" for="cpin">Pick a 4-digit PIN</label>
-        <input class="ask-field ask-pin" id="cpin" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" />
+        <div class="pin"><span></span><span></span><span></span><span></span><input id="cpin" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="one-time-code" aria-label="4-digit PIN" /></div>
         <div class="inv-actions" style="margin-top:18px">
           <button class="inv-btn primary" type="submit">Save</button>
         </div>
@@ -49,8 +52,8 @@
 
       <!-- Someone else's browser: PIN -->
       <form id="unlock" class="hidden" novalidate>
-        <label class="ask-label" for="upin">PIN</label>
-        <input class="ask-field ask-pin" id="upin" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" />
+        <label class="ask-label" for="upin">Your 4-digit PIN</label>
+        <div class="pin"><span></span><span></span><span></span><span></span><input id="upin" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="one-time-code" aria-label="4-digit PIN" /></div>
         <div class="inv-actions" style="margin-top:18px">
           <button class="inv-btn primary" type="submit">Unlock</button>
         </div>
@@ -97,6 +100,21 @@
       function first(n) { return (n || '').split(' ')[0] || 'They'; }
       function err(t) { show('err', t); }
       function reset() { ['kicker', 'subtitle', 'note', 'claim', 'unlock', 'answer', 'err', 'done'].forEach(hide); }
+
+      // PIN boxes: one hidden field, four boxes that fill with dots.
+      Array.prototype.forEach.call(document.querySelectorAll('.pin'), function (box) {
+        var input = box.querySelector('input'), cells = box.querySelectorAll('span');
+        function paint() {
+          input.value = input.value.replace(/[^0-9]/g, '').slice(0, 4);
+          for (var i = 0; i < 4; i++) {
+            cells[i].textContent = i < input.value.length ? '\u2022' : '';
+            cells[i].classList.toggle('on', document.activeElement === input && i === Math.min(input.value.length, 3));
+          }
+          if (input.value.length === 4 && input.id === 'upin') $('unlock').requestSubmit();
+        }
+        ['input', 'focus', 'blur'].forEach(function (ev) { input.addEventListener(ev, paint); });
+        paint();
+      });
 
       if (!key) { $('title').textContent = 'This link is missing a part'; return; }
 
