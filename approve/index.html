@@ -13,67 +13,82 @@
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
   <link rel="stylesheet" href="/assets/invite.css?v=20261217" />
   <style>
-    .ask-quote { margin: 18px 0 0; padding: 14px 16px; border-radius: 16px; background: rgba(255,255,255,0.06); font-size: 17px; line-height: 24px; color: #fff; text-align: left; }
-    .ask-meta { margin-top: 10px; font-size: 14px; color: rgba(255,255,255,0.55); text-align: center; }
-    .ask-chips { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 8px 0 4px; }
-    .ask-chip { height: 40px; padding: 0 16px; border-radius: 999px; border: 0; font: inherit; font-size: 15px; font-weight: 600; background: rgba(255,255,255,0.08); color: #fff; cursor: pointer; }
-    .ask-chip[aria-pressed="true"] { background: #fff; color: #0a0a0a; }
-    .ask-field { width: 100%; box-sizing: border-box; min-height: 48px; margin-top: 6px; padding: 12px 14px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.18); background: #141414; color: #fff; font: inherit; font-size: 16px; }
-    .pin { position: relative; display: flex; gap: 12px; justify-content: center; margin-top: 10px; }
-    .pin span { width: 56px; height: 64px; border-radius: 16px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14); display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 700; color: #fff; transition: border-color .15s; }
-    .pin span.on { border-color: rgba(255,255,255,0.7); }
+    body { background: #0a0a0a; }
+    .ap { max-width: 420px; margin: 0 auto; padding: 28px 22px 40px; min-height: 100vh; box-sizing: border-box; display: flex; flex-direction: column; font-family: -apple-system, BlinkMacSystemFont, "Inter", system-ui, sans-serif; color: #fff; }
+    .ap-logo { height: 22px; width: auto; align-self: center; opacity: .9; margin-bottom: 40px; }
+    .ap-eyebrow { font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,.5); margin: 0 0 10px; }
+    .ap-title { font-size: 32px; line-height: 38px; font-weight: 700; letter-spacing: -.02em; margin: 0; }
+    .ap-sub { font-size: 17px; line-height: 24px; color: rgba(255,255,255,.62); margin: 12px 0 0; }
+    .ap-card { margin-top: 26px; padding: 18px; border-radius: 20px; background: #161616; border: 1px solid rgba(255,255,255,.08); }
+    .ap-card-label { font-size: 13px; font-weight: 600; color: rgba(255,255,255,.5); margin: 0 0 6px; }
+    .ap-quote { font-size: 19px; line-height: 26px; margin: 0; }
+    .ap-section { margin-top: 26px; }
+    .ap-label { display: block; font-size: 14px; font-weight: 600; color: rgba(255,255,255,.7); margin-bottom: 10px; }
+    .ap-chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .ap-chip { height: 46px; border-radius: 14px; border: 0; font: inherit; font-size: 16px; font-weight: 600; background: rgba(255,255,255,.08); color: #fff; cursor: pointer; }
+    .ap-chip[aria-pressed="true"] { background: #fff; color: #0a0a0a; }
+    .ap-field { width: 100%; box-sizing: border-box; height: 50px; padding: 0 16px; border-radius: 14px; border: 1px solid rgba(255,255,255,.14); background: #141414; color: #fff; font: inherit; font-size: 16px; }
+    .ap-actions { margin-top: auto; padding-top: 30px; display: grid; gap: 10px; }
+    .ap-btn { height: 54px; border-radius: 27px; border: 0; font: inherit; font-size: 17px; font-weight: 600; cursor: pointer; }
+    .ap-btn.primary { background: #fff; color: #0a0a0a; }
+    .ap-btn.quiet { background: transparent; color: rgba(255,255,255,.7); }
+    .ap-btn:disabled { opacity: .5; }
+    .pin { position: relative; display: flex; gap: 12px; }
+    .pin span { flex: 1; height: 64px; border-radius: 16px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); display: flex; align-items: center; justify-content: center; font-size: 30px; font-weight: 700; }
+    .pin span.on { border-color: rgba(255,255,255,.75); }
     .pin input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; caret-color: transparent; }
-    .ask-label { display: block; margin-top: 14px; font-size: 14px; font-weight: 600; color: rgba(255,255,255,0.75); text-align: left; }
-    .ask-done { font-size: 17px; line-height: 24px; color: #fff; text-align: center; }
-    .ask-err { margin-top: 10px; font-size: 14px; color: #ff9a8f; text-align: center; }
+    .ap-err { margin: 14px 0 0; font-size: 15px; color: #ff9a8f; }
+    .ap-foot { margin-top: 22px; text-align: center; font-size: 13px; color: rgba(255,255,255,.4); }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
-  <main class="inv-page">
-    <div class="inv-col">
-      <header class="inv-header">
-        <img class="inv-wordmark" src="/assets/wordmark-silver.png" alt="BreakOff" width="133" height="26" />
-        <p class="inv-kicker hidden" id="kicker"></p>
-        <h1 class="inv-title" id="title">Loading</h1>
-        <p class="inv-subtitle hidden" id="subtitle"></p>
-        <p class="ask-quote hidden" id="note"></p>
-      </header>
+  <main class="ap">
+    <img class="ap-logo" src="/assets/wordmark-silver.png" alt="BreakOff" width="113" height="22" />
+    <p class="ap-eyebrow hidden" id="eyebrow"></p>
+    <h1 class="ap-title" id="title">Loading</h1>
+    <p class="ap-sub hidden" id="sub"></p>
 
-      <!-- First open: claim it -->
-      <form id="claim" class="hidden" novalidate>
-        <label class="ask-label" for="cname">Your name</label>
-        <input class="ask-field" id="cname" maxlength="40" autocomplete="given-name" />
-        <label class="ask-label" for="cpin">Pick a 4-digit PIN</label>
+    <div class="ap-card hidden" id="noteCard">
+      <p class="ap-card-label" id="noteLabel"></p>
+      <p class="ap-quote" id="note"></p>
+    </div>
+
+    <form id="claim" class="hidden" novalidate>
+      <div class="ap-section">
+        <label class="ap-label" for="cname">Your name</label>
+        <input class="ap-field" id="cname" maxlength="40" autocomplete="given-name" placeholder="Sam" />
+      </div>
+      <div class="ap-section">
+        <label class="ap-label" for="cpin">Pick a 4-digit PIN</label>
         <div class="pin"><span></span><span></span><span></span><span></span><input id="cpin" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="one-time-code" aria-label="4-digit PIN" /></div>
-        <div class="inv-actions" style="margin-top:18px">
-          <button class="inv-btn primary" type="submit">Save</button>
-        </div>
-      </form>
+      </div>
+    </form>
 
-      <!-- Someone else's browser: PIN -->
-      <form id="unlock" class="hidden" novalidate>
-        <label class="ask-label" for="upin">Your 4-digit PIN</label>
+    <form id="unlock" class="hidden" novalidate>
+      <div class="ap-section">
+        <label class="ap-label" for="upin">Your 4-digit PIN</label>
         <div class="pin"><span></span><span></span><span></span><span></span><input id="upin" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="one-time-code" aria-label="4-digit PIN" /></div>
-        <div class="inv-actions" style="margin-top:18px">
-          <button class="inv-btn primary" type="submit">Unlock</button>
-        </div>
-      </form>
+      </div>
+    </form>
 
-      <!-- The open ask -->
-      <form id="answer" class="hidden" novalidate>
-        <span class="ask-label" id="give-label">Give them</span>
-        <div class="ask-chips" role="group" aria-labelledby="give-label" id="chips"></div>
-        <label class="ask-label" for="reply">A note back (optional)</label>
-        <input class="ask-field" id="reply" maxlength="140" />
-        <div class="inv-actions" style="margin-top:18px">
-          <button class="inv-btn primary" type="submit" id="yes">Give 15 min</button>
-          <button class="inv-btn secondary" type="button" id="no">Not now</button>
-        </div>
-      </form>
+    <form id="answer" class="hidden" novalidate>
+      <div class="ap-section">
+        <span class="ap-label" id="give-label">How much time?</span>
+        <div class="ap-chips" role="group" aria-labelledby="give-label" id="chips"></div>
+      </div>
+      <div class="ap-section">
+        <label class="ap-label" for="reply">Reply (optional)</label>
+        <input class="ap-field" id="reply" maxlength="140" placeholder="Make it count" />
+      </div>
+    </form>
 
-      <p class="ask-err hidden" id="err" role="alert"></p>
-      <p class="ask-done hidden" id="done" role="status" aria-live="polite"></p>
-      <p class="ask-meta">You don't need BreakOff to answer.</p>
+    <p class="ap-err hidden" id="err" role="alert"></p>
+
+    <div class="ap-actions">
+      <button class="ap-btn primary hidden" id="primary" type="button"></button>
+      <button class="ap-btn quiet hidden" id="secondary" type="button"></button>
+      <p class="ap-foot" id="foot">You don't need BreakOff to answer.</p>
     </div>
   </main>
   <script>
@@ -93,15 +108,19 @@
           method: 'POST',
           headers: { apikey: ANON, Authorization: 'Bearer ' + ANON, 'Content-Type': 'application/json' },
           body: JSON.stringify(body)
-        }).then(function (r) {
-          return r.json().then(function (j) { if (!r.ok) throw new Error((j && j.message) || 'HTTP'); return j; });
-        });
+        }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error((j && j.message) || 'HTTP'); return j; }); });
       }
-      function first(n) { return (n || '').split(' ')[0] || 'They'; }
+      function ping(askId) {
+        fetch(SUPABASE_URL + '/functions/v1/send-friend-notification', { method: 'POST', headers: { apikey: ANON, Authorization: 'Bearer ' + ANON, 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'time_ask_answered_web', ask_id: askId }) }).catch(function () {});
+      }
+      function nameOf(n) { n = (n || '').trim(); if (!n) return 'Your friend'; return /[_0-9]/.test(n) ? '@' + n : n.split(' ')[0]; }
       function err(t) { show('err', t); }
-      function reset() { ['kicker', 'subtitle', 'note', 'claim', 'unlock', 'answer', 'err', 'done'].forEach(hide); }
+      function reset() { ['eyebrow', 'sub', 'noteCard', 'claim', 'unlock', 'answer', 'err', 'primary', 'secondary'].forEach(hide); }
+      function buttons(p, pFn, s, sFn) {
+        if (p) { $('primary').textContent = p; $('primary').onclick = pFn; $('primary').disabled = false; show('primary'); }
+        if (s) { $('secondary').textContent = s; $('secondary').onclick = sFn; $('secondary').disabled = false; show('secondary'); }
+      }
 
-      // PIN boxes: one hidden field, four boxes that fill with dots.
       Array.prototype.forEach.call(document.querySelectorAll('.pin'), function (box) {
         var input = box.querySelector('input'), cells = box.querySelectorAll('span');
         function paint() {
@@ -110,77 +129,86 @@
             cells[i].textContent = i < input.value.length ? '\u2022' : '';
             cells[i].classList.toggle('on', document.activeElement === input && i === Math.min(input.value.length, 3));
           }
-          if (input.value.length === 4 && input.id === 'upin') $('unlock').requestSubmit();
+          if (input.value.length === 4 && input.id === 'upin') unlock();
         }
         ['input', 'focus', 'blur'].forEach(function (ev) { input.addEventListener(ev, paint); });
         paint();
       });
 
-      if (!key) { $('title').textContent = 'This link is missing a part'; return; }
+      function claim() {
+        hide('err');
+        var name = $('cname').value.trim(), pin = $('cpin').value.trim();
+        if (!name) return err('Add your name.');
+        if (!/^[0-9]{4}$/.test(pin)) return err('Your PIN is 4 numbers.');
+        $('primary').disabled = true;
+        rpc('claim_approve_link', { p_key: key, p_name: name, p_pin: pin })
+          .then(function (d) { keep(d); load(); })
+          .catch(function (x) { $('primary').disabled = false; if (/ALREADY_CLAIMED/.test(x.message)) load(); else err('That didn\u2019t save. Try again.'); });
+      }
+      function unlock() {
+        hide('err');
+        rpc('unlock_approve_link', { p_key: key, p_pin: $('upin').value.trim() })
+          .then(function (d) { keep(d); load(); })
+          .catch(function (x) { $('upin').value = ''; $('upin').dispatchEvent(new Event('input')); err(/LOCKED/.test(x.message) ? 'Too many tries. Wait 15 minutes.' : 'That PIN isn\u2019t right.'); });
+      }
 
       function load() {
         reset();
+        if (!key) { $('title').textContent = 'This link is missing a part'; return; }
         rpc('get_approve_link', { p_key: key, p_device: device() }).then(function (rows) {
           var s = rows && rows[0];
-          if (!s) { $('title').textContent = 'This link doesn\u2019t work anymore'; show('subtitle', 'Ask for a new one.'); return; }
-          var who = first(s.asker_name);
+          if (!s) { $('title').textContent = 'This link doesn\u2019t work anymore'; show('sub', 'Ask them to send you a new one.'); return; }
+          var who = nameOf(s.asker_name);
           if (!s.claimed) {
-            $('title').textContent = 'Help ' + who + ' stay accountable';
-            show('subtitle', 'When ' + who + ' hits a limit and asks for more time, you decide. Add your name and a PIN so only you can answer.');
+            show('eyebrow', 'Accountability partner');
+            $('title').textContent = 'Help ' + who + ' stay on track';
+            show('sub', 'When ' + who + ' hits a limit and asks for more time, you decide. Set a PIN so only you can answer.');
             show('claim');
+            buttons('Save', claim);
             return;
           }
           if (!s.is_mine) {
+            show('eyebrow', who + '\u2019s link');
             $('title').textContent = 'This link belongs to ' + s.claimed_name;
-            show('subtitle', 'Only ' + s.claimed_name + ' can answer ' + who + '\u2019s requests. ' + s.claimed_name + ', enter your PIN to use this browser.');
+            show('sub', s.claimed_name + ', enter your PIN to answer from this browser.');
             show('unlock');
             return;
           }
           if (!s.ask_id) {
+            show('eyebrow', 'All quiet');
             $('title').textContent = 'No request right now';
-            show('subtitle', 'When ' + who + ' asks for more time, open this link to answer.');
+            show('sub', 'When ' + who + ' asks for more time, open this link and you can answer here.');
             return;
           }
-          show('kicker', who + ' wants more time');
-          $('title').textContent = s.limit_name;
-          if (s.note) show('note', '\u201c' + s.note + '\u201d');
+          show('eyebrow', s.limit_name);
+          $('title').textContent = 'Give ' + who + ' more time?';
+          show('sub', who + ' hit their limit and is asking for ' + (s.minutes || 15) + ' more minutes.');
+          if (s.note) { $('noteLabel').textContent = who + ' wrote'; $('note').textContent = '\u201c' + s.note + '\u201d'; show('noteCard'); }
           var picked = s.minutes || 15;
           var chips = $('chips'); chips.innerHTML = '';
           [5, 10, 15, 30].forEach(function (n) {
             var b = document.createElement('button');
-            b.type = 'button'; b.className = 'ask-chip'; b.textContent = n + ' min';
+            b.type = 'button'; b.className = 'ap-chip'; b.textContent = n + ' min';
             b.setAttribute('aria-pressed', String(n === picked));
-            b.onclick = function () { picked = n; Array.prototype.forEach.call(chips.children, function (c) { c.setAttribute('aria-pressed', String(c === b)); }); $('yes').textContent = 'Give ' + n + ' min'; };
+            b.onclick = function () { picked = n; Array.prototype.forEach.call(chips.children, function (c) { c.setAttribute('aria-pressed', String(c === b)); }); $('primary').textContent = 'Give ' + n + ' min'; };
             chips.appendChild(b);
           });
-          $('yes').textContent = 'Give ' + picked + ' min';
           show('answer');
           function answer(yes) {
-            hide('err');
+            hide('err'); $('primary').disabled = true; $('secondary').disabled = true;
             rpc('answer_by_approve_link', { p_key: key, p_device: device(), p_ask_id: s.ask_id, p_approve: yes, p_minutes: yes ? picked : null, p_note: $('reply').value.trim() || null })
-              .then(function () { hide('answer'); show('done', yes ? 'Done. ' + who + ' got ' + picked + ' more minutes.' : 'Okay. ' + who + ' will see \u201cnot now.\u201d'); })
-              .catch(function () { err('That didn\u2019t go through. The request may have ended.'); });
+              .then(function () {
+                ping(s.ask_id);
+                reset();
+                show('eyebrow', s.limit_name);
+                $('title').textContent = yes ? who + ' has ' + picked + ' more minutes' : 'Got it';
+                show('sub', yes ? 'We let them know. Thanks for keeping them honest.' : who + ' will see \u201cnot now.\u201d Their apps stay closed.');
+              })
+              .catch(function () { $('primary').disabled = false; $('secondary').disabled = false; err('That didn\u2019t go through. The request may have ended.'); });
           }
-          $('answer').onsubmit = function (e) { e.preventDefault(); answer(true); };
-          $('no').onclick = function () { answer(false); };
-        }).catch(function () { $('title').textContent = 'Couldn\u2019t load this'; show('subtitle', 'Check your connection and try again.'); });
+          buttons('Give ' + picked + ' min', function () { answer(true); }, 'Not now', function () { answer(false); });
+        }).catch(function () { $('title').textContent = 'Couldn\u2019t load this'; show('sub', 'Check your connection and try again.'); });
       }
-
-      $('claim').onsubmit = function (e) {
-        e.preventDefault(); hide('err');
-        var name = $('cname').value.trim(), pin = $('cpin').value.trim();
-        if (!name) return err('Add your name.');
-        if (!/^[0-9]{4}$/.test(pin)) return err('The PIN is 4 numbers.');
-        rpc('claim_approve_link', { p_key: key, p_name: name, p_pin: pin })
-          .then(function (d) { keep(d); load(); })
-          .catch(function (x) { if (/ALREADY_CLAIMED/.test(x.message)) load(); else err('That didn\u2019t save. Try again.'); });
-      };
-      $('unlock').onsubmit = function (e) {
-        e.preventDefault(); hide('err');
-        rpc('unlock_approve_link', { p_key: key, p_pin: $('upin').value.trim() })
-          .then(function (d) { keep(d); load(); })
-          .catch(function (x) { err(/LOCKED/.test(x.message) ? 'Too many tries. Wait 15 minutes.' : 'That PIN isn\u2019t right.'); });
-      };
       load();
     })();
   </script>

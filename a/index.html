@@ -139,6 +139,7 @@
             p_minutes: approve && a.kind !== 'loosen' ? minutes : null,
             p_note: $('reply').value || null, p_name: $('name').value || null
           }).then(function (status) {
+            fetch(SUPABASE_URL + '/functions/v1/send-friend-notification', { method: 'POST', headers: { apikey: SUPABASE_ANON, Authorization: 'Bearer ' + SUPABASE_ANON, 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'time_ask_answered_web', link_token: token }) }).catch(function () {});
             var later = stateText(status, null, first);
             if (status === 'approved' && approve) finished('Done. ' + first + ' gets ' + (a.kind === 'loosen' ? 'the change' : minutes + ' more minutes') + '.');
             else if (status === 'declined' && !approve) finished('Got it. ' + first + ' will see "not now."');
