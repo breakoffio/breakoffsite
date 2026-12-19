@@ -129,6 +129,7 @@
             cells[i].textContent = i < input.value.length ? '\u2022' : '';
             cells[i].classList.toggle('on', document.activeElement === input && i === Math.min(input.value.length, 3));
           }
+          if (input.value.length === 4 && document.activeElement === input) input.blur();
           if (input.value.length === 4 && input.id === 'upin') unlock();
         }
         ['input', 'focus', 'blur'].forEach(function (ev) { input.addEventListener(ev, paint); });
