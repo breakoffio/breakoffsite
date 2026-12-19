@@ -37,10 +37,11 @@
         <h1 class="inv-title" id="title">Help me stay accountable</h1>
         <p class="inv-subtitle">I'm cutting back on social media. When I hit my limit and ask for more time, you decide.</p>
         <span class="u-handle hidden" id="handle"></span>
+        <p class="inv-subtitle hidden" id="none">No request right now. When I ask for more time, this page lets you approve it.</p>
         <ol class="u-steps">
           <li><b>1.</b> Get BreakOff (free).</li>
           <li><b>2.</b> Open this link again, or add <span id="handle2">me</span> in Circles.</li>
-          <li><b>No app?</b> When I ask, I'll text you a link and you can answer right in your browser.</li>
+          <li><b>No app?</b> Keep this link. When I ask for more time, open it and approve right here in your browser.</li>
         </ol>
       </header>
       <div class="inv-actions">
@@ -50,6 +51,7 @@
     </div>
   </main>
   <script>
+    var ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFwb3l3YXRwZmxxZGJwZmVqbmFzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzIxNTU0OTcsImV4cCI6MjA4NzczMTQ5N30.2hJnOumhVxRLaniBkuX6ukGDHbJ5z4RJgcSC7lysoVw';
     (function () {
       var m = /^\/u\/([A-Za-z0-9_.]{2,30})\/?$/.exec(location.pathname);
       var user = m ? m[1].toLowerCase() : null;
@@ -59,6 +61,19 @@
       document.getElementById('handle2').textContent = '@' + user;
       document.getElementById('title').textContent = 'Help @' + user + ' stay accountable';
       document.getElementById('open').href = 'breakoff://friend/' + encodeURIComponent(user);
+      // Standing approve link (2026-12-19): ?k=<key>. If they have an open
+      // ask, go straight to approving it.
+      var k = /[?&]k=([a-f0-9]{32})(?:&|$)/.exec(location.search);
+      if (!k) return;
+      fetch('https://qpoywatpflqdbpfejnas.supabase.co/rest/v1/rpc/get_open_ask_by_key', {
+        method: 'POST',
+        headers: { apikey: ANON, Authorization: 'Bearer ' + ANON, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ p_key: k[1] })
+      }).then(function (r) { return r.ok ? r.json() : []; }).then(function (rows) {
+        var row = rows && rows[0];
+        if (row && row.link_token) { location.replace('/a/' + row.link_token); return; }
+        if (row) document.getElementById('none').classList.remove('hidden');
+      }).catch(function () {});
     })();
   </script>
 </body>
