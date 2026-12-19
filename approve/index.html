@@ -74,10 +74,6 @@
 
     <form id="answer" class="hidden" novalidate>
       <div class="ap-section">
-        <span class="ap-label" id="give-label">How much time?</span>
-        <div class="ap-chips" role="group" aria-labelledby="give-label" id="chips"></div>
-      </div>
-      <div class="ap-section">
         <label class="ap-label" for="reply">Reply (optional)</label>
         <input class="ap-field" id="reply" maxlength="140" placeholder="Make it count" />
       </div>
@@ -185,15 +181,8 @@
           $('title').textContent = 'Give ' + who + ' more time?';
           show('sub', who + ' hit their limit and is asking for ' + (s.minutes || 15) + ' more minutes.');
           if (s.note) { $('noteLabel').textContent = who + ' wrote'; $('note').textContent = '\u201c' + s.note + '\u201d'; show('noteCard'); }
+          // They give exactly what was asked (2026-12-19, Michael).
           var picked = s.minutes || 15;
-          var chips = $('chips'); chips.innerHTML = '';
-          [5, 10, 15, 30].forEach(function (n) {
-            var b = document.createElement('button');
-            b.type = 'button'; b.className = 'ap-chip'; b.textContent = n + ' min';
-            b.setAttribute('aria-pressed', String(n === picked));
-            b.onclick = function () { picked = n; Array.prototype.forEach.call(chips.children, function (c) { c.setAttribute('aria-pressed', String(c === b)); }); $('primary').textContent = 'Give ' + n + ' min'; };
-            chips.appendChild(b);
-          });
           show('answer');
           function answer(yes) {
             hide('err'); $('primary').disabled = true; $('secondary').disabled = true;
@@ -202,8 +191,8 @@
                 ping(s.ask_id);
                 reset();
                 show('eyebrow', s.limit_name);
-                $('title').textContent = yes ? who + ' has ' + picked + ' more minutes' : 'Got it';
-                show('sub', yes ? 'We let them know. Thanks for keeping them honest.' : who + ' will see \u201cnot now.\u201d Their apps stay closed.');
+                $('title').textContent = yes ? 'Thanks! You gave ' + who + ' ' + picked + ' more minutes' : 'Got it';
+                show('sub', yes ? 'We let them know. Their apps open now. Thanks for keeping them honest.' : who + ' will see \u201cnot now.\u201d Their apps stay closed.');
               })
               .catch(function () { $('primary').disabled = false; $('secondary').disabled = false; err('That didn\u2019t go through. The request may have ended.'); });
           }
