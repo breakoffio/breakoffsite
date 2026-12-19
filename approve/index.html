@@ -57,7 +57,7 @@
     <form id="claim" class="hidden" novalidate>
       <div class="ap-section">
         <label class="ap-label" for="cname">Your name</label>
-        <input class="ap-field" id="cname" maxlength="40" autocomplete="given-name" placeholder="Sam" />
+        <input class="ap-field" id="cname" maxlength="40" autocomplete="given-name" placeholder="Sam" enterkeyhint="next" />
       </div>
       <div class="ap-section">
         <label class="ap-label" for="cpin">Pick a 4-digit PIN</label>
@@ -132,6 +132,8 @@
         paint();
       });
 
+      // Return on the name goes to the PIN boxes.
+      $('cname').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('cpin').focus(); } });
       function claim() {
         hide('err');
         var name = $('cname').value.trim(), pin = $('cpin').value.trim();
@@ -192,7 +194,7 @@
                 reset();
                 show('eyebrow', s.limit_name);
                 $('title').textContent = yes ? 'Thanks! You gave ' + who + ' ' + picked + ' more minutes' : 'Got it';
-                show('sub', yes ? 'We let them know. Their apps open now. Thanks for keeping them honest.' : who + ' will see \u201cnot now.\u201d Their apps stay closed.');
+                show('sub', yes ? 'We let them know. Their time starts when they tap Start.' : who + ' will see \u201cnot now.\u201d Their apps stay closed.');
               })
               .catch(function () { $('primary').disabled = false; $('secondary').disabled = false; err('That didn\u2019t go through. The request may have ended.'); });
           }
