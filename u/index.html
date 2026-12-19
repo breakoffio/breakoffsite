@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Help me stay accountable · BreakOff</title>
+  <meta name="robots" content="noindex" />
+  <meta name="description" content="A friend is cutting back on their phone and wants you to decide when they get more time." />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="BreakOff" />
+  <meta property="og:title" content="Help me stay accountable" />
+  <meta property="og:description" content="I'm cutting back on my phone. You decide when I get more time." />
+  <meta property="og:image" content="https://breakoff.io/og-invite-v2.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/assets/invite.css?v=20261217" />
+    <style>
+    /* Friend link (1.4.6). breakoff.io/u/<username>: someone sent you their
+       circle link. With BreakOff installed the universal link opens the app's
+       Add Friend flow; without it, this page. */
+    .u-handle { display:inline-block; margin-top:14px; padding:8px 14px; border-radius:999px; background:rgba(255,255,255,0.08); font-size:16px; font-weight:600; color:#fff; }
+    .u-steps { margin:22px 0 0; padding:0; list-style:none; text-align:left; display:grid; gap:10px; }
+    .u-steps li { font-size:16px; line-height:23px; color:rgba(255,255,255,0.75); }
+    .u-steps b { color:#fff; }
+  </style>
+</head>
+<body>
+  <main class="inv-page">
+    <div class="inv-col">
+      <header class="inv-header">
+        <img class="inv-wordmark" src="/assets/wordmark-silver.png" alt="BreakOff" width="133" height="26" />
+        <h1 class="inv-title" id="title">Help me stay accountable</h1>
+        <p class="inv-subtitle">I'm cutting back on social media. When I hit my limit and ask for more time, you decide.</p>
+        <span class="u-handle hidden" id="handle"></span>
+        <ol class="u-steps">
+          <li><b>1.</b> Get BreakOff (free).</li>
+          <li><b>2.</b> Open this link again, or add <span id="handle2">me</span> in Circles.</li>
+          <li><b>No app?</b> When I ask, I'll text you a link and you can answer right in your browser.</li>
+        </ol>
+      </header>
+      <div class="inv-actions">
+        <a class="inv-btn primary" id="open" href="#">Open in BreakOff</a>
+        <div class="store-badges inv-badges"><a class="store-badge" href="https://apps.apple.com/us/app/breakoff-digital-wellness/id6751491331?pt=128483515&amp;ct=web-u&amp;mt=8" target="_blank" rel="noopener"><img src="/assets/badge-app-store.png" alt="Download on the App Store" width="146" height="54"></a><a class="store-badge" href="https://play.google.com/store/apps/details?id=com.breakoffio.breakoff" target="_blank" rel="noopener"><img src="/assets/badge-google-play.png" alt="Get it on Google Play" width="143" height="54"></a></div>
+      </div>
+    </div>
+  </main>
+  <script>
+    (function () {
+      var m = /^\/u\/([A-Za-z0-9_.]{2,30})\/?$/.exec(location.pathname);
+      var user = m ? m[1].toLowerCase() : null;
+      if (!user) return;
+      var h = document.getElementById('handle');
+      h.textContent = '@' + user; h.classList.remove('hidden');
+      document.getElementById('handle2').textContent = '@' + user;
+      document.getElementById('title').textContent = 'Help @' + user + ' stay accountable';
+      document.getElementById('open').href = 'breakoff://friend/' + encodeURIComponent(user);
+    })();
+  </script>
+</body>
+</html>

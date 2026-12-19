@@ -4,7 +4,11 @@
     "details": [
       {
         "appID": "YKXL225CA7.com.breakoffio.breakoff",
-        "paths": ["/invite/*", "/s/*"]
+        "paths": [
+          "/invite/*",
+          "/s/*",
+          "/u/*"
+        ]
       }
     ]
   }
