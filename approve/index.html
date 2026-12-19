@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="robots" content="noindex" />
+  <title>Approve more time · BreakOff</title>
+  <meta property="og:title" content="Help me stay accountable · BreakOff" />
+  <meta property="og:description" content="When I hit my social media limit and ask for more time, you decide." />
+  <meta property="og:image" content="https://breakoff.io/assets/og-image.png" />
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/assets/invite.css?v=20261217" />
+  <style>
+    .ask-quote { margin: 18px 0 0; padding: 14px 16px; border-radius: 16px; background: rgba(255,255,255,0.06); font-size: 17px; line-height: 24px; color: #fff; text-align: left; }
+    .ask-meta { margin-top: 10px; font-size: 14px; color: rgba(255,255,255,0.55); text-align: center; }
+    .ask-chips { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 8px 0 4px; }
+    .ask-chip { height: 40px; padding: 0 16px; border-radius: 999px; border: 0; font: inherit; font-size: 15px; font-weight: 600; background: rgba(255,255,255,0.08); color: #fff; cursor: pointer; }
+    .ask-chip[aria-pressed="true"] { background: #fff; color: #0a0a0a; }
+    .ask-field { width: 100%; box-sizing: border-box; min-height: 48px; margin-top: 6px; padding: 12px 14px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.18); background: #141414; color: #fff; font: inherit; font-size: 16px; }
+    .ask-pin { letter-spacing: 10px; text-align: center; font-size: 22px; }
+    .ask-label { display: block; margin-top: 14px; font-size: 14px; font-weight: 600; color: rgba(255,255,255,0.75); text-align: left; }
+    .ask-done { font-size: 17px; line-height: 24px; color: #fff; text-align: center; }
+    .ask-err { margin-top: 10px; font-size: 14px; color: #ff9a8f; text-align: center; }
+  </style>
+</head>
+<body>
+  <main class="inv-page">
+    <div class="inv-col">
+      <header class="inv-header">
+        <img class="inv-wordmark" src="/assets/wordmark-silver.png" alt="BreakOff" width="133" height="26" />
+        <p class="inv-kicker hidden" id="kicker"></p>
+        <h1 class="inv-title" id="title">Loading</h1>
+        <p class="inv-subtitle hidden" id="subtitle"></p>
+        <p class="ask-quote hidden" id="note"></p>
+      </header>
+
+      <!-- First open: claim it -->
+      <form id="claim" class="hidden" novalidate>
+        <label class="ask-label" for="cname">Your name</label>
+        <input class="ask-field" id="cname" maxlength="40" autocomplete="given-name" />
+        <label class="ask-label" for="cpin">Pick a 4-digit PIN</label>
+        <input class="ask-field ask-pin" id="cpin" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" />
+        <div class="inv-actions" style="margin-top:18px">
+          <button class="inv-btn primary" type="submit">Save</button>
+        </div>
+      </form>
+
+      <!-- Someone else's browser: PIN -->
+      <form id="unlock" class="hidden" novalidate>
+        <label class="ask-label" for="upin">PIN</label>
+        <input class="ask-field ask-pin" id="upin" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" />
+        <div class="inv-actions" style="margin-top:18px">
+          <button class="inv-btn primary" type="submit">Unlock</button>
+        </div>
+      </form>
+
+      <!-- The open ask -->
+      <form id="answer" class="hidden" novalidate>
+        <span class="ask-label" id="give-label">Give them</span>
+        <div class="ask-chips" role="group" aria-labelledby="give-label" id="chips"></div>
+        <label class="ask-label" for="reply">A note back (optional)</label>
+        <input class="ask-field" id="reply" maxlength="140" />
+        <div class="inv-actions" style="margin-top:18px">
+          <button class="inv-btn primary" type="submit" id="yes">Give 15 min</button>
+          <button class="inv-btn secondary" type="button" id="no">Not now</button>
+        </div>
+      </form>
+
+      <p class="ask-err hidden" id="err" role="alert"></p>
+      <p class="ask-done hidden" id="done" role="status" aria-live="polite"></p>
+      <p class="ask-meta">You don't need BreakOff to answer.</p>
+    </div>
+  </main>
+  <script>
+    (function () {
+      var SUPABASE_URL = 'https://qpoywatpflqdbpfejnas.supabase.co';
+      var ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFwb3l3YXRwZmxxZGJwZmVqbmFzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzIxNTU0OTcsImV4cCI6MjA4NzczMTQ5N30.2hJnOumhVxRLaniBkuX6ukGDHbJ5z4RJgcSC7lysoVw';
+      var m = /[?&]k=([a-f0-9]{32})(?:&|$)/.exec(location.search);
+      var key = m ? m[1] : null;
+      var DEV = 'bo_approve_' + key;
+      var $ = function (id) { return document.getElementById(id); };
+      function show(id, text) { var el = $(id); if (text !== undefined) el.textContent = text; el.classList.remove('hidden'); }
+      function hide(id) { $(id).classList.add('hidden'); }
+      function device() { try { return localStorage.getItem(DEV); } catch (e) { return null; } }
+      function keep(d) { try { localStorage.setItem(DEV, d); } catch (e) {} }
+      function rpc(name, body) {
+        return fetch(SUPABASE_URL + '/rest/v1/rpc/' + name, {
+          method: 'POST',
+          headers: { apikey: ANON, Authorization: 'Bearer ' + ANON, 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        }).then(function (r) {
+          return r.json().then(function (j) { if (!r.ok) throw new Error((j && j.message) || 'HTTP'); return j; });
+        });
+      }
+      function first(n) { return (n || '').split(' ')[0] || 'They'; }
+      function err(t) { show('err', t); }
+      function reset() { ['kicker', 'subtitle', 'note', 'claim', 'unlock', 'answer', 'err', 'done'].forEach(hide); }
+
+      if (!key) { $('title').textContent = 'This link is missing a part'; return; }
+
+      function load() {
+        reset();
+        rpc('get_approve_link', { p_key: key, p_device: device() }).then(function (rows) {
+          var s = rows && rows[0];
+          if (!s) { $('title').textContent = 'This link doesn\u2019t work anymore'; show('subtitle', 'Ask for a new one.'); return; }
+          var who = first(s.asker_name);
+          if (!s.claimed) {
+            $('title').textContent = 'Help ' + who + ' stay accountable';
+            show('subtitle', 'When ' + who + ' hits a limit and asks for more time, you decide. Add your name and a PIN so only you can answer.');
+            show('claim');
+            return;
+          }
+          if (!s.is_mine) {
+            $('title').textContent = 'This link belongs to ' + s.claimed_name;
+            show('subtitle', 'Only ' + s.claimed_name + ' can answer ' + who + '\u2019s requests. ' + s.claimed_name + ', enter your PIN to use this browser.');
+            show('unlock');
+            return;
+          }
+          if (!s.ask_id) {
+            $('title').textContent = 'No request right now';
+            show('subtitle', 'When ' + who + ' asks for more time, open this link to answer.');
+            return;
+          }
+          show('kicker', who + ' wants more time');
+          $('title').textContent = s.limit_name;
+          if (s.note) show('note', '\u201c' + s.note + '\u201d');
+          var picked = s.minutes || 15;
+          var chips = $('chips'); chips.innerHTML = '';
+          [5, 10, 15, 30].forEach(function (n) {
+            var b = document.createElement('button');
+            b.type = 'button'; b.className = 'ask-chip'; b.textContent = n + ' min';
+            b.setAttribute('aria-pressed', String(n === picked));
+            b.onclick = function () { picked = n; Array.prototype.forEach.call(chips.children, function (c) { c.setAttribute('aria-pressed', String(c === b)); }); $('yes').textContent = 'Give ' + n + ' min'; };
+            chips.appendChild(b);
+          });
+          $('yes').textContent = 'Give ' + picked + ' min';
+          show('answer');
+          function answer(yes) {
+            hide('err');
+            rpc('answer_by_approve_link', { p_key: key, p_device: device(), p_ask_id: s.ask_id, p_approve: yes, p_minutes: yes ? picked : null, p_note: $('reply').value.trim() || null })
+              .then(function () { hide('answer'); show('done', yes ? 'Done. ' + who + ' got ' + picked + ' more minutes.' : 'Okay. ' + who + ' will see \u201cnot now.\u201d'); })
+              .catch(function () { err('That didn\u2019t go through. The request may have ended.'); });
+          }
+          $('answer').onsubmit = function (e) { e.preventDefault(); answer(true); };
+          $('no').onclick = function () { answer(false); };
+        }).catch(function () { $('title').textContent = 'Couldn\u2019t load this'; show('subtitle', 'Check your connection and try again.'); });
+      }
+
+      $('claim').onsubmit = function (e) {
+        e.preventDefault(); hide('err');
+        var name = $('cname').value.trim(), pin = $('cpin').value.trim();
+        if (!name) return err('Add your name.');
+        if (!/^[0-9]{4}$/.test(pin)) return err('The PIN is 4 numbers.');
+        rpc('claim_approve_link', { p_key: key, p_name: name, p_pin: pin })
+          .then(function (d) { keep(d); load(); })
+          .catch(function (x) { if (/ALREADY_CLAIMED/.test(x.message)) load(); else err('That didn\u2019t save. Try again.'); });
+      };
+      $('unlock').onsubmit = function (e) {
+        e.preventDefault(); hide('err');
+        rpc('unlock_approve_link', { p_key: key, p_pin: $('upin').value.trim() })
+          .then(function (d) { keep(d); load(); })
+          .catch(function (x) { err(/LOCKED/.test(x.message) ? 'Too many tries. Wait 15 minutes.' : 'That PIN isn\u2019t right.'); });
+      };
+      load();
+    })();
+  </script>
+</body>
+</html>

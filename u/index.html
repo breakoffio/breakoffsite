@@ -61,19 +61,9 @@
       document.getElementById('handle2').textContent = '@' + user;
       document.getElementById('title').textContent = 'Help @' + user + ' stay accountable';
       document.getElementById('open').href = 'breakoff://friend/' + encodeURIComponent(user);
-      // Standing approve link (2026-12-19): ?k=<key>. If they have an open
-      // ask, go straight to approving it.
+      // Standing approve link (2026-12-19): ?k=<key> goes to the approve page.
       var k = /[?&]k=([a-f0-9]{32})(?:&|$)/.exec(location.search);
-      if (!k) return;
-      fetch('https://qpoywatpflqdbpfejnas.supabase.co/rest/v1/rpc/get_open_ask_by_key', {
-        method: 'POST',
-        headers: { apikey: ANON, Authorization: 'Bearer ' + ANON, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ p_key: k[1] })
-      }).then(function (r) { return r.ok ? r.json() : []; }).then(function (rows) {
-        var row = rows && rows[0];
-        if (row && row.link_token) { location.replace('/a/' + row.link_token); return; }
-        if (row) document.getElementById('none').classList.remove('hidden');
-      }).catch(function () {});
+      if (k) location.replace('/approve/?k=' + k[1]);
     })();
   </script>
 </body>
