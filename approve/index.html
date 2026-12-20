@@ -74,6 +74,10 @@
 
     <form id="answer" class="hidden" novalidate>
       <div class="ap-section">
+        <label class="ap-label" for="apin">Your PIN to answer</label>
+        <div class="pin"><span></span><span></span><span></span><span></span><input id="apin" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="one-time-code" aria-label="4-digit PIN" /></div>
+      </div>
+      <div class="ap-section">
         <label class="ap-label" for="reply">Reply (optional)</label>
         <input class="ap-field" id="reply" maxlength="140" placeholder="Make it count" />
       </div>
@@ -147,8 +151,14 @@
       function unlock() {
         hide('err');
         rpc('unlock_approve_link', { p_key: key, p_pin: $('upin').value.trim() })
-          .then(function (d) { keep(d); load(); })
-          .catch(function (x) { $('upin').value = ''; $('upin').dispatchEvent(new Event('input')); err(/LOCKED/.test(x.message) ? 'Too many tries. Wait 15 minutes.' : 'That PIN isn\u2019t right.'); });
+          .then(function (d) {
+            if (d === 'wrong_pin' || d === 'locked' || d === 'not_found') {
+              $('upin').value = ''; $('upin').dispatchEvent(new Event('input'));
+              return err(d === 'locked' ? 'Too many tries. Wait 15 minutes.' : 'That PIN isn\u2019t right.');
+            }
+            keep(d); load();
+          })
+          .catch(function () { err('That didn\u2019t go through. Try again.'); });
       }
 
       function load() {
@@ -187,9 +197,17 @@
           var picked = s.minutes || 15;
           show('answer');
           function answer(yes) {
-            hide('err'); $('primary').disabled = true; $('secondary').disabled = true;
-            rpc('answer_by_approve_link', { p_key: key, p_device: device(), p_ask_id: s.ask_id, p_approve: yes, p_minutes: yes ? picked : null, p_note: $('reply').value.trim() || null })
-              .then(function () {
+            hide('err');
+            var pin = $('apin').value.trim();
+            if (!/^[0-9]{4}$/.test(pin)) { $('apin').focus(); return err('Enter your 4-digit PIN first.'); }
+            $('primary').disabled = true; $('secondary').disabled = true;
+            rpc('answer_by_approve_link', { p_key: key, p_device: device(), p_ask_id: s.ask_id, p_approve: yes, p_minutes: yes ? picked : null, p_note: $('reply').value.trim() || null, p_pin: pin })
+              .then(function (res) {
+                if (res === 'wrong_pin' || res === 'locked' || res === 'not_allowed') {
+                  $('primary').disabled = false; $('secondary').disabled = false;
+                  $('apin').value = ''; $('apin').dispatchEvent(new Event('input'));
+                  return err(res === 'locked' ? 'Too many tries. Wait 15 minutes.' : 'That PIN isn\u2019t right.');
+                }
                 ping(s.ask_id);
                 reset();
                 show('eyebrow', s.limit_name);
