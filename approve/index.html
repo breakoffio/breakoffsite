@@ -60,25 +60,25 @@
         <input class="ap-field" id="cname" maxlength="40" autocomplete="given-name" placeholder="Sam" enterkeyhint="next" />
       </div>
       <div class="ap-section">
-        <label class="ap-label" for="cpin">Pick a 4-digit PIN</label>
+        <label class="ap-label" for="cpin">Create a 4-digit PIN</label>
         <div class="pin"><span></span><span></span><span></span><span></span><input id="cpin" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="one-time-code" aria-label="4-digit PIN" /></div>
       </div>
     </form>
 
     <form id="unlock" class="hidden" novalidate>
       <div class="ap-section">
-        <label class="ap-label" for="upin">Your 4-digit PIN</label>
+        <label class="ap-label" for="upin">Your PIN</label>
         <div class="pin"><span></span><span></span><span></span><span></span><input id="upin" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="one-time-code" aria-label="4-digit PIN" /></div>
       </div>
     </form>
 
     <form id="answer" class="hidden" novalidate>
       <div class="ap-section">
-        <label class="ap-label" for="apin">Your PIN to answer</label>
+        <label class="ap-label" for="apin">Enter your PIN to answer</label>
         <div class="pin"><span></span><span></span><span></span><span></span><input id="apin" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="one-time-code" aria-label="4-digit PIN" /></div>
       </div>
       <div class="ap-section">
-        <label class="ap-label" for="reply">Reply (optional)</label>
+        <label class="ap-label" for="reply">Add a note back (optional)</label>
         <input class="ap-field" id="reply" maxlength="140" placeholder="Make it count" />
       </div>
     </form>
@@ -88,7 +88,7 @@
     <div class="ap-actions">
       <button class="ap-btn primary hidden" id="primary" type="button"></button>
       <button class="ap-btn quiet hidden" id="secondary" type="button"></button>
-      <p class="ap-foot" id="foot">You don't need BreakOff to answer.</p>
+      <p class="ap-foot" id="foot">No app needed to answer.</p>
     </div>
   </main>
   <script>
@@ -154,7 +154,7 @@
           .then(function (d) {
             if (d === 'wrong_pin' || d === 'locked' || d === 'not_found') {
               $('upin').value = ''; $('upin').dispatchEvent(new Event('input'));
-              return err(d === 'locked' ? 'Too many tries. Wait 15 minutes.' : 'That PIN isn\u2019t right.');
+              return err(d === 'locked' ? 'Too many tries. Try again in 15 minutes.' : 'Wrong PIN. Try again.');
             }
             keep(d); load();
           })
@@ -170,32 +170,35 @@
           var who = nameOf(s.asker_name);
           if (!s.claimed) {
             show('eyebrow', 'Accountability partner');
-            $('title').textContent = 'Help ' + who + ' stay on track';
-            show('sub', 'When ' + who + ' hits a limit and asks for more time, you decide. Set a PIN so only you can answer.');
+            $('title').textContent = who + ' picked you';
+            show('sub', who + ' is cutting back on screen time. When they hit a limit and want more, you make the call. Pick a PIN so only you can answer.');
             show('claim');
-            buttons('Save', claim);
+            buttons('I\u2019m in', claim);
             return;
           }
           if (!s.is_mine) {
             show('eyebrow', who + '\u2019s link');
             $('title').textContent = 'This link belongs to ' + s.claimed_name;
-            show('sub', s.claimed_name + ', enter your PIN to answer from this browser.');
+            show('sub', 'Only ' + s.claimed_name + ' can answer ' + who + '\u2019s requests. ' + s.claimed_name + ', enter your PIN to use this phone.');
             show('unlock');
             return;
           }
           if (!s.ask_id) {
-            show('eyebrow', 'All quiet');
-            $('title').textContent = 'No request right now';
-            show('sub', 'When ' + who + ' asks for more time, open this link and you can answer here.');
+            show('eyebrow', 'All good');
+            $('title').textContent = 'Nothing to answer';
+            show('sub', who + ' is sticking to their limits. If they ask for more time, it shows up here.');
             return;
           }
           show('eyebrow', s.limit_name);
-          $('title').textContent = 'Give ' + who + ' more time?';
-          show('sub', who + ' hit their limit and is asking for ' + (s.minutes || 15) + ' more minutes.');
-          if (s.note) { $('noteLabel').textContent = who + ' wrote'; $('note').textContent = '\u201c' + s.note + '\u201d'; show('noteCard'); }
+          $('title').textContent = who + ' wants ' + (s.minutes || 15) + ' more minutes';
+          show('sub', 'They hit their ' + s.limit_name + ' limit for today. Your call.');
+          if (s.note) { $('noteLabel').textContent = 'Their reason'; $('note').textContent = '\u201c' + s.note + '\u201d'; show('noteCard'); }
           // They give exactly what was asked (2026-12-19, Michael).
           var picked = s.minutes || 15;
           show('answer');
+          // Give / Not now stay off until the PIN is in (2026-12-20, Michael).
+          function gate() { if ($('apin').value) hide('err'); var ok = /^[0-9]{4}$/.test($('apin').value); $('primary').disabled = !ok; $('secondary').disabled = !ok; }
+          $('apin').addEventListener('input', gate);
           function answer(yes) {
             hide('err');
             var pin = $('apin').value.trim();
@@ -206,17 +209,18 @@
                 if (res === 'wrong_pin' || res === 'locked' || res === 'not_allowed') {
                   $('primary').disabled = false; $('secondary').disabled = false;
                   $('apin').value = ''; $('apin').dispatchEvent(new Event('input'));
-                  return err(res === 'locked' ? 'Too many tries. Wait 15 minutes.' : 'That PIN isn\u2019t right.');
+                  return err(res === 'locked' ? 'Too many tries. Try again in 15 minutes.' : 'Wrong PIN. Try again.');
                 }
                 ping(s.ask_id);
                 reset();
                 show('eyebrow', s.limit_name);
-                $('title').textContent = yes ? 'Thanks! You gave ' + who + ' ' + picked + ' more minutes' : 'Got it';
-                show('sub', yes ? 'We let them know. Their time starts when they tap Start.' : who + ' will see \u201cnot now.\u201d Their apps stay closed.');
+                $('title').textContent = yes ? 'Done. ' + who + ' has ' + picked + ' more minutes' : 'Got it. You said not now';
+                show('sub', yes ? 'We let them know. Thanks for having their back.' : who + '\u2019s apps stay closed. Thanks for having their back.');
               })
               .catch(function () { $('primary').disabled = false; $('secondary').disabled = false; err('That didn\u2019t go through. The request may have ended.'); });
           }
-          buttons('Give ' + picked + ' min', function () { answer(true); }, 'Not now', function () { answer(false); });
+          buttons('Give ' + picked + ' minutes', function () { answer(true); }, 'Not now', function () { answer(false); });
+          gate();
         }).catch(function () { $('title').textContent = 'Couldn\u2019t load this'; show('sub', 'Check your connection and try again.'); });
       }
       load();
