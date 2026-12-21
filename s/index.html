@@ -179,6 +179,21 @@
       var isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent)
         || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
       if (isIOS) {
+        // Deferred join (2026-12-21): tell the server this network looked at
+        // this break, so BreakOff's first open on this phone can go straight
+        // into it. The server keeps only a hash of the IP, for 1 hour.
+        try {
+          fetch(SUPABASE_URL + '/rest/v1/rpc/note_install_visit', {
+            method: 'POST',
+            keepalive: true,
+            headers: {
+              apikey: SUPABASE_ANON,
+              Authorization: 'Bearer ' + SUPABASE_ANON,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ p_code: code }),
+          }).catch(function () {});
+        } catch (e) {}
         openBtn.textContent = 'Get BreakOff';
         openBtn.href = APP_STORE;
         // Carry this break through the install (2026-12-17): copy its link so
