@@ -14,32 +14,34 @@
   color-scheme: dark;
   /* Surfaces */
   --bg: #0A0A0A;
-  --card-surface: rgba(20, 20, 20, 0.92);
-  --card-border: rgba(255, 255, 255, 0.075);
-  --border-faint: rgba(255, 255, 255, 0.1);
+  --card-surface: linear-gradient(180deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.06) 45%, rgba(255, 255, 255, 0.1));
+  --copper: #D98A45;
+  --copper-soft: #F0B27C;
+  --card-border: transparent;
+  --border-faint: rgba(255, 255, 255, 0.08);
   /* Text ramp */
   --text-primary: #FFFFFF;
-  --text-body: rgba(255, 255, 255, 0.58);
-  --text-tertiary: rgba(255, 255, 255, 0.45);
+  --text-body: rgba(255, 255, 255, 0.72);
+  --text-tertiary: rgba(255, 255, 255, 0.6);
   /* Warning (host poster Apps Allowed note) */
   --warning: #FFB020;
   --warning-bg: rgba(255, 176, 32, 0.10);
   --warning-border: rgba(255, 176, 32, 0.45);
   --warning-dim: rgba(255, 176, 32, 0.75);
   /* Radii + card padding */
-  --r-card: 22px;
+  --r-card: 20px;
   --r-field: 14px;
   --r-pill: 999px;
-  --card-pad-h: 16px;
+  --card-pad-h: 18px;
   --card-pad-v: 14px;
   /* Buttons */
   --btn-height: 56px;
   --btn-radius: 28px;
   --btn-primary-surface: #FFFFFF;
   --btn-primary-text: #0A0A0A;
-  --btn-secondary-surface: rgba(255, 255, 255, 0.06);
-  --btn-secondary-surface-pressed: rgba(255, 255, 255, 0.12);
-  --btn-secondary-border: rgba(255, 255, 255, 0.18);
+  --btn-secondary-surface: rgba(255, 255, 255, 0.14);
+  --btn-secondary-surface-pressed: rgba(255, 255, 255, 0.2);
+  --btn-secondary-border: transparent;
   /* Column */
   --invite-max-w: 440px;
   --gap: 16px;
@@ -58,6 +60,21 @@ html, body {
 }
 .hidden { display: none !important; }
 
+/* The new look (app 1.4.7): the background carries the color, the cards
+   stay neutral glass. The gradient is the resting state; warm.js draws
+   the moving glow and sparks over it. */
+body { background: radial-gradient(130% 52% at 50% 108%, rgba(217, 138, 69, 0.42), rgba(217, 138, 69, 0) 72%) fixed, var(--bg); }
+.warm-bg { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+.inv-page, .ap { position: relative; z-index: 1; }
+@keyframes inv-in { from { opacity: 0; filter: blur(12px); transform: translateY(12px); } }
+.inv-header, .inv-card, .inv-actions, .ap-title, .ap-card { animation: inv-in 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.inv-card { animation-delay: 0.08s; }
+.inv-actions { animation-delay: 0.16s; }
+@media (prefers-reduced-motion: reduce) {
+  .inv-header, .inv-card, .inv-actions, .ap-title, .ap-card { animation: none; }
+}
+a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--copper-soft); outline-offset: 3px; }
+
 .inv-page {
   min-height: 100dvh;
   display: flex;
@@ -70,23 +87,29 @@ html, body {
   display: flex;
   flex-direction: column;
   gap: var(--gap);
+  /* Buttons sit at the bottom of a phone screen, like the app. */
+  min-height: calc(100dvh - max(24px, env(safe-area-inset-top)) - max(32px, env(safe-area-inset-bottom)));
+}
+@media (min-width: 700px) {
+  .inv-page { align-items: center; }
+  .inv-col { min-height: 0; }
 }
 
 /* Header: wordmark, headline, optional subtitle */
 .inv-header {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  padding: 4px 0 8px;
-  text-align: center;
+  align-items: flex-start;
+  padding: 10px 2px 4px;
+  text-align: left;
 }
 .inv-wordmark { width: auto; height: 26px; display: block; }
 .inv-title {
-  margin: 20px 0 0;
-  font-size: 28px;
-  line-height: 1.15;
-  font-weight: 700;
-  letter-spacing: -0.5px;
+  margin: 34px 0 0;
+  font-size: 32px;
+  line-height: 1.18;
+  font-weight: 600;
+  letter-spacing: -0.9px;
   color: var(--text-primary);
   text-wrap: balance;
 }
@@ -94,23 +117,24 @@ html, body {
    message 8px under the name (app parity: InviteHeader kicker /
    description). */
 .inv-kicker {
-  margin: 20px 0 0;
+  margin: 34px 0 0;
   font-size: 15px;
   line-height: 21px;
   color: var(--text-body);
 }
-.inv-title.under-kicker { margin-top: 4px; }
+.inv-title.under-kicker,
+.inv-kicker:not(.hidden) + .inv-title { margin-top: 4px; }
 .inv-hero-desc {
   margin: 8px 0 0;
-  font-size: 15px;
-  line-height: 21px;
+  font-size: 16px;
+  line-height: 23px;
   color: var(--text-body);
   overflow-wrap: anywhere;
 }
 .inv-subtitle {
-  margin: 6px 0 0;
-  font-size: 13px;
-  line-height: 19px;
+  margin: 8px 0 0;
+  font-size: 16px;
+  line-height: 23px;
   color: var(--text-body);
 }
 
@@ -119,7 +143,9 @@ html, body {
   width: 100%;
   border-radius: var(--r-card);
   background: var(--card-surface);
-  border: 1px solid var(--card-border);
+  border: 0;
+  -webkit-backdrop-filter: blur(11px) saturate(1.9) brightness(0.62);
+  backdrop-filter: blur(11px) saturate(1.9) brightness(0.62);
   padding: var(--card-pad-v) var(--card-pad-h);
 }
 .inv-message {
@@ -132,20 +158,19 @@ html, body {
 /* Section titles: white, 17px bold, sentence case (app parity with
    components/invite/inviteStyles.ts INVITE_SECTION_TITLE, 2026-09-23). */
 .inv-eyebrow {
-  font-size: 17px;
-  font-weight: 700;
-  letter-spacing: -0.2px;
-  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-body);
 }
 
 /* BREAK DETAILS (twin of components/invite/BreakDetailsCard.tsx) */
 .bd-card { padding: 16px var(--card-pad-h) 4px; }
 .bd-hero {
-  margin-top: 8px;
-  font-size: 34px;
-  line-height: 1.15;
-  font-weight: 700;
-  letter-spacing: -0.8px;
+  margin-top: 4px;
+  font-size: 38px;
+  line-height: 1.16;
+  font-weight: 600;
+  letter-spacing: -1.2px;
   color: var(--text-primary);
   font-variant-numeric: tabular-nums;
 }
@@ -229,7 +254,7 @@ html, body {
 }
 
 /* Buttons (twin of PrimaryBtn primary / secondary) */
-.inv-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+.inv-actions { display: flex; flex-direction: column; gap: 10px; margin-top: auto; padding-top: 20px; }
 .inv-btn {
   width: 100%;
   height: var(--btn-height);
@@ -239,18 +264,19 @@ html, body {
   justify-content: center;
   gap: 8px;
   font-family: inherit;
-  font-size: 17px;
-  font-weight: 600;
+  font-size: 16px;
+  font-weight: 700;
   text-decoration: none;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: background-color 150ms ease;
+  transition: background-color 150ms ease, transform 150ms ease;
 }
 .inv-btn.primary {
   background: var(--btn-primary-surface);
   color: var(--btn-primary-text);
   border: none;
 }
+.inv-btn:active { transform: scale(0.97); }
 .inv-btn.primary:active { background: rgba(255, 255, 255, 0.85); }
 .inv-btn.secondary {
   background: var(--btn-secondary-surface);

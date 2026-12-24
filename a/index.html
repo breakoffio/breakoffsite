@@ -18,24 +18,26 @@
   <link rel="icon" href="/favicon.ico" sizes="48x48" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
-  <link rel="stylesheet" href="/assets/invite.css?v=20261217" />
+  <link rel="stylesheet" href="/assets/invite.css?v=20270101" />
   <style>
     /* Time ask answer page (1.4.6). breakoff.io/a/<token>: a friend without
        BreakOff answers an ask for more time. The token is the only key;
        reads and writes go through get_time_ask_by_token and
        answer_time_ask_by_token (anon-callable, see
        supabase/migrations/20261218200000_limits_time_asks.sql in the app). */
-    .ask-quote { margin: 18px 0 0; padding: 14px 16px; border-radius: 16px; background: rgba(255,255,255,0.06); font-size: 17px; line-height: 24px; color: #fff; text-align: left; }
-    .ask-meta { margin-top: 10px; font-size: 14px; color: rgba(255,255,255,0.55); text-align: center; }
-    .ask-chips { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 8px 0 4px; }
-    .ask-chip { height: 40px; padding: 0 16px; border-radius: 999px; border: 0; font: inherit; font-size: 15px; font-weight: 600; background: rgba(255,255,255,0.08); color: #fff; cursor: pointer; }
+    .ask-quote { margin: 18px 0 0; padding: 14px 16px; border-radius: 16px; background: rgba(255,255,255,0.09); font-size: 17px; line-height: 24px; color: #fff; text-align: left; }
+    .ask-meta { margin-top: 10px; font-size: 14px; color: rgba(255,255,255,0.72); }
+    .inv-actions .ask-meta { text-align: center; }
+    .ask-chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 4px; }
+    .ask-chip { height: 44px; padding: 0 16px; border-radius: 999px; border: 0; font: inherit; font-size: 15px; font-weight: 600; background: rgba(255,255,255,0.14); color: #fff; cursor: pointer; }
     .ask-chip[aria-pressed="true"] { background: #fff; color: #0a0a0a; }
-    .ask-field { width: 100%; box-sizing: border-box; min-height: 48px; margin-top: 6px; padding: 12px 14px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.18); background: #141414; color: #fff; font: inherit; font-size: 16px; }
-    .ask-label { display: block; margin-top: 14px; font-size: 14px; font-weight: 600; color: rgba(255,255,255,0.75); text-align: left; }
-    .ask-done { font-size: 17px; line-height: 24px; color: #fff; text-align: center; }
+    .ask-field { width: 100%; box-sizing: border-box; min-height: 54px; margin-top: 8px; padding: 12px 18px; border-radius: 18px; border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.08); color: #fff; font: inherit; font-size: 16px; }
+    .ask-label { display: block; margin-top: 18px; font-size: 14px; font-weight: 600; color: rgba(255,255,255,0.72); text-align: left; }
+    .ask-done { margin: 0 2px; font-size: 20px; line-height: 28px; font-weight: 600; color: #fff; }
   </style>
 </head>
 <body>
+  <script src="/assets/warm.js?v=20270101"></script>
   <main class="inv-page">
     <div class="inv-col">
       <header class="inv-header">
