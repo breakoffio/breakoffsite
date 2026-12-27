@@ -13,14 +13,14 @@
 :root {
   color-scheme: dark;
   /* Surfaces */
-  --bg: #0A0A0A;
+  --bg: #141415;
   --card-surface: linear-gradient(180deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.06) 45%, rgba(255, 255, 255, 0.1));
   --copper: #D98A45;
   --copper-soft: #F0B27C;
   --card-border: transparent;
   --border-faint: rgba(255, 255, 255, 0.08);
   /* Text ramp */
-  --text-primary: #FFFFFF;
+  --text-primary: #F5F5F3;
   --text-body: rgba(255, 255, 255, 0.72);
   --text-tertiary: rgba(255, 255, 255, 0.6);
   /* Warning (host poster Apps Allowed note) */
@@ -37,8 +37,8 @@
   /* Buttons */
   --btn-height: 56px;
   --btn-radius: 28px;
-  --btn-primary-surface: #FFFFFF;
-  --btn-primary-text: #0A0A0A;
+  --btn-primary-surface: #F5F5F3;
+  --btn-primary-text: #141415;
   --btn-secondary-surface: rgba(255, 255, 255, 0.14);
   --btn-secondary-surface-pressed: rgba(255, 255, 255, 0.2);
   --btn-secondary-border: transparent;
@@ -103,7 +103,7 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
   padding: 10px 2px 4px;
   text-align: left;
 }
-.inv-wordmark { width: auto; height: 26px; display: block; }
+.inv-wordmark { width: auto; height: 24px; display: block; }
 .inv-title {
   margin: 34px 0 0;
   font-size: 32px;
