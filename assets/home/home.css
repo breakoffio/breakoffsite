@@ -1,0 +1,129 @@
+
+html{scroll-behavior:smooth}
+body{margin:0;background:#141415}
+a{color:#F5F5F3}a:hover{color:#F0B27C}
+@keyframes boIn{from{opacity:0;transform:translateY(8px)}}
+.bo-in{animation:boIn 1s cubic-bezier(.2,.7,.2,1) both}
+@keyframes boRv{from{opacity:0;transform:translateY(12px)}}
+.bo-rv{animation:boRv linear both;animation-timeline:view();animation-range:entry 0% entry 55%}
+.bo-badge,.bo-pill{transition:transform .25s cubic-bezier(.2,.7,.2,1)}.bo-badge:hover,.bo-pill:hover{transform:translateY(-2px)}.bo-badge:active,.bo-pill:active{transform:scale(.96)}
+.bo-mode{transition:border-color .4s}.bo-mode:hover{border-color:rgba(255,255,255,.24)!important}
+.bo-nav a{padding:14px 0}
+.bo-range{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;cursor:pointer;margin:0}
+.bo-range::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(90deg,#5A3A1E,#D98A45 55%,#FFE2B0)}
+.bo-range::-moz-range-track{height:4px;border-radius:4px;background:linear-gradient(90deg,#5A3A1E,#D98A45 55%,#FFE2B0)}
+.bo-range::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-12px;border-radius:50%;background:#FFF;box-shadow:0 0 0 6px rgba(217,138,69,.25),0 0 34px 8px rgba(217,138,69,.55)}
+.bo-range::-moz-range-thumb{width:28px;height:28px;border:0;border-radius:50%;background:#FFF;box-shadow:0 0 0 6px rgba(217,138,69,.25),0 0 34px 8px rgba(217,138,69,.55)}
+:focus-visible{outline:2px solid #F0B27C;outline-offset:4px;border-radius:10px}
+@media (max-width:899px){.bo-hero{min-height:780px!important;padding-top:130px!important;padding-bottom:80px!important}.bo-hero canvas{-webkit-mask-image:none!important;mask-image:none!important}}
+.bo-app{transition:filter .7s,opacity .7s}.bo-lk{transition:opacity .5s,transform .5s cubic-bezier(.2,.7,.2,1)}.bo-ring{transition:stroke-dashoffset 1.4s cubic-bezier(.4,0,.2,1)}
+@media (max-width:760px){.bo-nav{display:none!important}.bo-side{display:none!important}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.bo-in,.bo-rv{animation:none}.bo-mode,.bo-badge,.bo-pill,.bo-app,.bo-lk,.bo-ring{transition:none}}
+.dc-SiteStart a{color:#141415}
+.dc-SiteStart a:hover{color:#141415}
+.dc-SiteStart button{font:inherit}
+.dc-SiteStart button:active,.dc-SiteStart a:active{transform:scale(.96)}
+@keyframes inA{from{opacity:0;filter:blur(12px);transform:translateY(12px)}}
+@keyframes inB{from{opacity:0;filter:blur(12px);transform:translateY(12px)}}
+.dc-SiteStart .a .l{animation:inA .75s cubic-bezier(.2,.7,.2,1) both}
+.dc-SiteStart .b .l{animation:inB .75s cubic-bezier(.2,.7,.2,1) both}
+.dc-SiteStart .stage{transition:opacity .5s}
+.dc-SiteStart .out{opacity:0}
+@keyframes tickA{from{opacity:0;transform:scale(.5)}}
+@keyframes tickB{from{opacity:0;transform:scale(.5)}}
+.dc-SiteStart .a .tick{animation:tickA .45s cubic-bezier(.2,.7,.2,1) both}
+.dc-SiteStart .b .tick{animation:tickB .45s cubic-bezier(.2,.7,.2,1) both}
+@keyframes sheetA{from{transform:translateY(105%)}}
+@keyframes sheetB{from{transform:translateY(105%)}}
+.dc-SiteStart .a .sheet{animation:sheetA .55s cubic-bezier(.2,.7,.2,1) both}
+.dc-SiteStart .b .sheet{animation:sheetB .55s cubic-bezier(.2,.7,.2,1) both}
+@media (prefers-reduced-motion:reduce){.dc-SiteStart .a .l,.dc-SiteStart .b .l{animation:none}
+.dc-SiteStart .a .tick,.dc-SiteStart .b .tick{animation:none}
+.dc-SiteStart .a .sheet,.dc-SiteStart .b .sheet{animation:none}
+.dc-SiteStart .stage{transition:none}
+}
+@keyframes gb{from{transform:scaleY(0)}}
+.dc-SiteStart .gb{animation:gb .7s cubic-bezier(.2,.7,.2,1) both}
+@media (prefers-reduced-motion:reduce){.dc-SiteStart .gb{animation:none}
+}
+.dc-SiteBreak a{color:#141415}
+.dc-SiteBreak a:hover{color:#141415}
+.dc-SiteBreak button{font:inherit}
+.dc-SiteBreak button:active,.dc-SiteBreak a:active{transform:scale(.96)}
+@keyframes inA{from{opacity:0;filter:blur(12px);transform:translateY(12px)}}
+@keyframes inB{from{opacity:0;filter:blur(12px);transform:translateY(12px)}}
+.dc-SiteBreak .a .l{animation:inA .75s cubic-bezier(.2,.7,.2,1) both}
+.dc-SiteBreak .b .l{animation:inB .75s cubic-bezier(.2,.7,.2,1) both}
+.dc-SiteBreak .stage{transition:opacity .5s}
+.dc-SiteBreak .out{opacity:0}
+@media (prefers-reduced-motion:reduce){.dc-SiteBreak .a .l,.dc-SiteBreak .b .l{animation:none}
+.dc-SiteBreak .stage{transition:none}
+}
+@keyframes late{from{opacity:0;transform:translateY(8px)}}
+.dc-SiteBreak .hush{opacity:0}
+.dc-SiteBreak .late{animation:late .8s cubic-bezier(.2,.7,.2,1) both}
+@media (prefers-reduced-motion:reduce){.dc-SiteBreak .late{animation:none}
+}
+.dc-SiteDone a{color:#141415}
+.dc-SiteDone a:hover{color:#141415}
+.dc-SiteDone button{font:inherit}
+.dc-SiteDone button:active,.dc-SiteDone a:active{transform:scale(.96)}
+@keyframes inA{from{opacity:0;filter:blur(12px);transform:translateY(12px)}}
+@keyframes inB{from{opacity:0;filter:blur(12px);transform:translateY(12px)}}
+.dc-SiteDone .a .l{animation:inA .75s cubic-bezier(.2,.7,.2,1) both}
+.dc-SiteDone .b .l{animation:inB .75s cubic-bezier(.2,.7,.2,1) both}
+.dc-SiteDone .stage{transition:opacity .5s}
+.dc-SiteDone .out{opacity:0}
+@media (prefers-reduced-motion:reduce){.dc-SiteDone .a .l,.dc-SiteDone .b .l{animation:none}
+.dc-SiteDone .stage{transition:none}
+}
+.dc-SiteRoom a{color:#141415}
+.dc-SiteRoom a:hover{color:#141415}
+.dc-SiteRoom button{font:inherit}
+.dc-SiteRoom button:active,.dc-SiteRoom a:active{transform:scale(.96)}
+@keyframes inA{from{opacity:0;filter:blur(12px);transform:translateY(12px)}}
+@keyframes inB{from{opacity:0;filter:blur(12px);transform:translateY(12px)}}
+.dc-SiteRoom .a .l{animation:inA .75s cubic-bezier(.2,.7,.2,1) both}
+.dc-SiteRoom .b .l{animation:inB .75s cubic-bezier(.2,.7,.2,1) both}
+.dc-SiteRoom .stage{transition:opacity .5s}
+.dc-SiteRoom .out{opacity:0}
+@media (prefers-reduced-motion:reduce){.dc-SiteRoom .a .l,.dc-SiteRoom .b .l{animation:none}
+.dc-SiteRoom .stage{transition:none}
+}
+.dc-SiteStreak a{color:#141415}
+.dc-SiteStreak a:hover{color:#141415}
+.dc-SiteStreak button{font:inherit}
+.dc-SiteStreak button:active,.dc-SiteStreak a:active{transform:scale(.96)}
+@keyframes inA{from{opacity:0;filter:blur(12px);transform:translateY(12px)}}
+@keyframes inB{from{opacity:0;filter:blur(12px);transform:translateY(12px)}}
+.dc-SiteStreak .a .l{animation:inA .75s cubic-bezier(.2,.7,.2,1) both}
+.dc-SiteStreak .b .l{animation:inB .75s cubic-bezier(.2,.7,.2,1) both}
+.dc-SiteStreak .stage{transition:opacity .5s}
+.dc-SiteStreak .out{opacity:0}
+@keyframes tickA{from{opacity:0;transform:scale(.5)}}
+@keyframes tickB{from{opacity:0;transform:scale(.5)}}
+.dc-SiteStreak .a .tick{animation:tickA .45s cubic-bezier(.2,.7,.2,1) both}
+.dc-SiteStreak .b .tick{animation:tickB .45s cubic-bezier(.2,.7,.2,1) both}
+@keyframes fillA{from{width:0%}}
+@keyframes fillB{from{width:0%}}
+.dc-SiteStreak .a .fill{animation:fillA 1.2s cubic-bezier(.2,.7,.2,1) both}
+.dc-SiteStreak .b .fill{animation:fillB 1.2s cubic-bezier(.2,.7,.2,1) both}
+.dc-SiteStreak .glass{background:linear-gradient(180deg,rgba(255,255,255,.17),rgba(255,255,255,.05) 45%,rgba(255,255,255,.1));-webkit-backdrop-filter:blur(11px) saturate(1.9) brightness(.62);backdrop-filter:blur(11px) saturate(1.9) brightness(.62);box-shadow:inset 0 1px 0 rgba(255,255,255,.42),inset 0 -1px 0 rgba(255,255,255,.16),inset 1.500px 0 1px rgba(255,255,255,.14),inset -1.500px 0 1px rgba(255,255,255,.14),0 10px 30px rgba(0,0,0,.38)}
+.dc-SiteStreak .lens{background:linear-gradient(180deg,rgba(255,255,255,.24),rgba(255,255,255,.1));box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -1px 1px rgba(255,255,255,.14)}
+@media (prefers-reduced-motion:reduce){.dc-SiteStreak .a .l,.dc-SiteStreak .b .l{animation:none}
+.dc-SiteStreak .a .tick,.dc-SiteStreak .b .tick{animation:none}
+.dc-SiteStreak .a .fill,.dc-SiteStreak .b .fill{animation:none}
+.dc-SiteStreak .stage{transition:none}
+}
+@keyframes ribA{from{clip-path:inset(0 100% 0 0)}}
+@keyframes ribB{from{clip-path:inset(0 100% 0 0)}}
+.dc-SiteStreak .rib{clip-path:inset(0 0 0 0)}
+.dc-SiteStreak .a .rib{animation:ribA .42s linear both}
+.dc-SiteStreak .b .rib{animation:ribB .42s linear both}
+@keyframes lit{0%,100%{box-shadow:0 0 14px 2px rgba(255,190,110,.55)}50%{box-shadow:0 0 26px 7px rgba(255,190,110,.75)}}
+@keyframes up{from{opacity:0;transform:translateY(12px)}}
+.dc-SiteStreak .tip{animation:up .25s cubic-bezier(.2,.8,.2,1)}
+@media (prefers-reduced-motion:reduce){.dc-SiteStreak .a .rib,.dc-SiteStreak .b .rib,.dc-SiteStreak .now,.dc-SiteStreak .tip{animation:none}
+}
+
+html{-webkit-text-size-adjust:100%}body{-webkit-font-smoothing:antialiased}section{overflow-anchor:none}
