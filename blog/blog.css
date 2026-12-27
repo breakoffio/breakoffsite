@@ -253,3 +253,76 @@
     .blog-article h1 { font-size: 1.75rem; }
     .blog-article h2 { font-size: 1.25rem; }
 }
+
+/* === NEW LOOK (app 1.4.7) ===
+   Same charcoal, white logo and type as the homepage. Only colors and
+   spacing change, so every post picks it up with no edits. */
+:root {
+    color-scheme: dark;
+    --black: #F5F5F3;
+    --white: #141415;
+    --gray-50: #1C1C1E;
+    --gray-100: rgba(255, 255, 255, 0.08);
+    --gray-200: rgba(255, 255, 255, 0.12);
+    --gray-300: rgba(255, 255, 255, 0.2);
+    --gray-400: rgba(255, 255, 255, 0.6);
+    --gray-500: rgba(255, 255, 255, 0.66);
+    --gray-600: rgba(255, 255, 255, 0.78);
+    --gray-700: rgba(255, 255, 255, 0.8);
+    --gray-800: #FFFFFF;
+    --gray-900: #F5F5F3;
+    --copper: #F0B27C;
+    --font: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Inter', system-ui, sans-serif;
+}
+html { background: #141415; }
+/* the same floating pill header as the homepage */
+.nav { top: 14px; left: 0; right: 0; background: none; backdrop-filter: none; -webkit-backdrop-filter: none; border: 0; padding: 0 20px; }
+.nav-container { max-width: 1160px; height: 60px; padding: 0 8px 0 22px; border-radius: 999px; background: rgba(18, 17, 16, 0.72); -webkit-backdrop-filter: blur(22px) saturate(1.4); backdrop-filter: blur(22px) saturate(1.4); border: 1px solid rgba(255, 255, 255, 0.1); }
+.nav-logo-wordmark { width: auto; height: 20px; filter: brightness(0) invert(1); }
+.nav-links { gap: 30px; font-size: 15px; }
+.nav .store-badge img { height: 40px; }
+.nav-mobile-toggle { display: none !important; }
+
+.blog-hero { max-width: 1160px; margin: 0 auto; padding: 170px 20px 40px; text-align: left; }
+.blog-hero .container { padding: 0; }
+.blog-hero h1 { font-size: clamp(38px, 5.4vw, 69px); font-weight: 600; line-height: 1; letter-spacing: -0.045em; margin-bottom: 22px; }
+.blog-hero p { margin: 0; font-size: 20px; line-height: 1.5; max-width: 560px; color: rgba(255, 255, 255, 0.78); }
+section.container { max-width: 1160px; padding: 0 20px; }
+.blog-grid { grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 20px; }
+.blog-card { background: #1C1C1E; border-color: rgba(255, 255, 255, 0.1); border-radius: 26px; padding: 28px; }
+.blog-card:hover { border-color: rgba(255, 255, 255, 0.24); }
+.blog-card-tag, .blog-article-tag { text-transform: none; letter-spacing: 0; font-size: 14px; color: var(--copper); }
+.blog-card h2 { font-size: 21px; font-weight: 600; text-wrap: balance; }
+.blog-card p { font-size: 16px; line-height: 1.5; }
+.blog-card-meta { font-size: 14px; }
+
+.blog-article { padding-top: 150px; }
+.blog-article h1 { font-size: clamp(32px, 5vw, 52px); font-weight: 600; line-height: 1.05; letter-spacing: -0.035em; text-wrap: balance; }
+.blog-article h2 { font-size: 28px; font-weight: 600; letter-spacing: -0.025em; line-height: 1.2; }
+.blog-article h3 { font-weight: 600; }
+.blog-article p, .blog-article li { font-size: 18px; line-height: 1.65; }
+.blog-article a { text-decoration-color: rgba(240, 178, 124, 0.7); text-underline-offset: 3px; }
+.blog-article a.blog-article-back { text-decoration: none; }
+.blog-article table { display: block; overflow-x: auto; }
+.blog-article hr { border-top-color: rgba(255, 255, 255, 0.12) !important; }
+.blog-article hr + p, .blog-article hr + p em { color: rgba(255, 255, 255, 0.6) !important; }
+.blog-cta { background: #1C1C1E; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 30px; }
+.blog-cta .store-badges { justify-content: center; }
+.blog-footer { font-size: 14px; }
+@media (max-width: 760px) {
+    .nav { padding: 0 16px; }
+    .nav-container { padding-right: 10px; }
+    .nav-links { display: none; }
+    .nav .store-badge img { height: 34px; }
+    .nav-badges { gap: 6px; }
+    .blog-hero { padding-top: 130px; }
+    .blog-article { padding-top: 120px; padding-left: 20px; padding-right: 20px; }
+    .blog-article h2 { font-size: 24px; }
+    .blog-article p, .blog-article li { font-size: 17px; }
+    .blog-cta { padding: 28px 20px; }
+}
+@media (prefers-reduced-motion: reduce) { .blog-card { transition: none; } .blog-card:hover { transform: none; } }
+.blog-article-back { display: flex; width: fit-content; }
+.nav .nav-badges { display: flex !important; flex-wrap: nowrap; }
+/* posts written with their own light-gray table lines */
+.blog-article table th, .blog-article table td, .blog-article table tr { border-color: rgba(255, 255, 255, 0.14) !important; }
