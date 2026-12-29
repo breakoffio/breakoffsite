@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="robots" content="noindex" />
-  <title>Approve more time · BreakOff</title>
+  <title>Answer a request · BreakOff</title>
   <meta property="og:title" content="Help me stay accountable · BreakOff" />
   <meta property="og:description" content="When I hit my social media limit and ask for more time, you decide." />
   <meta property="og:image" content="https://breakoff.io/assets/og-image.png" />
@@ -39,6 +39,7 @@
     .pin input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; caret-color: transparent; }
     .ap-err { margin: 14px 0 0; font-size: 15px; color: #ff9a8f; }
     .ap-foot { margin-top: 22px; text-align: center; font-size: 13px; color: rgba(255,255,255,.4); }
+    .ap-photo { display: block; width: 100%; max-height: 52vh; object-fit: contain; border-radius: 20px; margin-top: 22px; background: #161616; }
     .hidden { display: none !important; }
   </style>
 </head>
@@ -49,6 +50,7 @@
     <h1 class="ap-title" id="title">Loading</h1>
     <p class="ap-sub hidden" id="sub"></p>
 
+    <img class="ap-photo hidden" id="photo" alt="" />
     <div class="ap-card hidden" id="noteCard">
       <p class="ap-card-label" id="noteLabel"></p>
       <p class="ap-quote" id="note"></p>
@@ -115,7 +117,7 @@
       }
       function nameOf(n) { n = (n || '').trim(); if (!n) return 'Your friend'; return /[_0-9]/.test(n) ? '@' + n : n.split(' ')[0]; }
       function err(t) { show('err', t); }
-      function reset() { ['eyebrow', 'sub', 'noteCard', 'claim', 'unlock', 'answer', 'err', 'primary', 'secondary'].forEach(hide); }
+      function reset() { ['eyebrow', 'sub', 'photo', 'noteCard', 'claim', 'unlock', 'answer', 'err', 'primary', 'secondary'].forEach(hide); }
       function buttons(p, pFn, s, sFn) {
         if (p) { $('primary').textContent = p; $('primary').onclick = pFn; $('primary').disabled = false; show('primary'); }
         if (s) { $('secondary').textContent = s; $('secondary').onclick = sFn; $('secondary').disabled = false; show('secondary'); }
@@ -161,6 +163,46 @@
           .catch(function () { err('That didn\u2019t go through. Try again.'); });
       }
 
+      function nothing(who) {
+        show('eyebrow', 'All good');
+        $('title').textContent = 'Nothing to answer';
+        show('sub', 'If ' + who + ' asks for something, it shows up here.');
+      }
+      function fn(body) {
+        return fetch(SUPABASE_URL + '/functions/v1/proofs', { method: 'POST', headers: { apikey: ANON, 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(function (r) { return r.json(); });
+      }
+      function proof(a, who) {
+        show('eyebrow', a.title);
+        $('title').textContent = 'Does this count?';
+        show('sub', who + ' says they did it: \u201c' + a.title + '\u201d. Say yes and their apps open.');
+        if (a.note) { $('noteLabel').textContent = 'Their note'; $('note').textContent = '\u201c' + a.note + '\u201d'; show('noteCard'); }
+        if (a.has_photo) {
+          $('photo').alt = 'Photo from ' + who;
+          fn({ action: 'view', ask_id: a.ask_id, key: key, device: device() }).then(function (r) { if (r && r.url) { $('photo').src = r.url; show('photo'); } }).catch(function () {});
+        }
+        show('answer');
+        $('reply').parentNode.classList.add('hidden');
+        function gate() { if ($('apin').value) hide('err'); var ok = /^[0-9]{4}$/.test($('apin').value); $('primary').disabled = !ok; $('secondary').disabled = !ok; }
+        $('apin').addEventListener('input', gate);
+        function say(yes) {
+          hide('err');
+          $('primary').disabled = true; $('secondary').disabled = true;
+          rpc('answer_proof_by_link', { p_key: key, p_ask_id: a.ask_id, p_approve: yes, p_pin: $('apin').value.trim() }).then(function (res) {
+            if (res === 'wrong_pin' || res === 'locked' || res === 'not_allowed') {
+              $('apin').value = ''; $('apin').dispatchEvent(new Event('input')); gate();
+              return err(res === 'locked' ? 'Too many tries. Try again in 15 minutes.' : 'Wrong PIN. Try again.');
+            }
+            fn({ action: 'answered', ask_id: a.ask_id }).catch(function () {});
+            reset();
+            show('eyebrow', a.title);
+            $('title').textContent = yes ? 'Done. Their apps are open' : 'Got it. Not yet';
+            show('sub', yes ? 'We let ' + who + ' know. Thanks for having their back.' : who + ' can try again. Thanks for having their back.');
+          }).catch(function () { gate(); err('That didn\u2019t go through. The request may have ended.'); });
+        }
+        buttons('Yes, it counts', function () { say(true); }, 'Not yet', function () { say(false); });
+        gate();
+      }
+
       function load() {
         reset();
         if (!key) { $('title').textContent = 'This link is missing a part'; return; }
@@ -184,9 +226,10 @@
             return;
           }
           if (!s.ask_id) {
-            show('eyebrow', 'All good');
-            $('title').textContent = 'Nothing to answer';
-            show('sub', who + ' is sticking to their limits. If they ask for more time, it shows up here.');
+            // Do first and Earn (1.4.9): did they do the thing they said?
+            rpc('get_proof_by_link', { p_key: key, p_device: device() })
+              .then(function (r) { if (r && r[0]) proof(r[0], who); else nothing(who); })
+              .catch(function () { nothing(who); });
             return;
           }
           show('eyebrow', s.limit_name);
